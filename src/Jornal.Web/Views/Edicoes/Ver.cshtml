@@ -1,0 +1,71 @@
+@model EdicaoViewModel
+@using Jornal.Core.Comum
+@using Jornal.Core.Geracao
+@{
+    var e = Model.Impressa;
+    ViewData["Title"] = $"Edição nº {e.Numero}";
+    var principal = e.Materias.FirstOrDefault(m => m.Tipo == TipoMateria.Principal);
+    var resto = e.Materias.Where(m => !ReferenceEquals(m, principal)).ToList();
+    string? secao = null;
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <a asp-action="Index" class="link-nav">← Todas as edições</a>
+    <a class="btn btn-primary" asp-action="Pdf" asp-route-numero="@e.Numero">Baixar PDF</a>
+</div>
+
+<article class="jornal">
+    <header class="jornal-cabecalho">
+        <div class="jornal-nome">@e.NomeJornal</div>
+        <div class="jornal-linha">
+            <span>@(char.ToUpper(e.DataPorExtenso[0]) + e.DataPorExtenso[1..])</span>
+            <strong>Edição nº @e.Numero</strong>
+            <span>Edição fechada às @e.FechadaEm.ToString("HH:mm")</span>
+        </div>
+        @if (e.ModoExtrativo)
+        {
+            <p class="jornal-aviso">Modo extrativo: manchetes e resumos dos próprios veículos, sem redação automática.</p>
+        }
+    </header>
+
+    @if (principal is not null)
+    {
+        <section class="materia materia-principal">
+            <partial name="_Materia" model="principal" />
+        </section>
+    }
+
+    <div class="jornal-colunas">
+        @foreach (var m in resto)
+        {
+            var abre = m.Secao != secao;
+            secao = m.Secao;
+            <section class="materia">
+                @if (abre)
+                {
+                    <h2 class="jornal-secao">@(m.Tipo == TipoMateria.Sugestao ? "Talvez você goste" : m.Secao)</h2>
+                }
+                <partial name="_Materia" model="m" />
+            </section>
+        }
+    </div>
+
+    <footer class="jornal-fim">
+        <div>— Fim da edição nº @e.Numero —</div>
+        <em>Você chegou ao fim. Bom dia.</em>
+    </footer>
+</article>
+
+@if (Model.Descartadas.Count > 0)
+{
+    <details class="mt-4 small">
+        <summary>@Model.Descartadas.Count matéria(s) ficaram de fora</summary>
+        <ul class="mt-2">
+            @foreach (var (titulo, motivo) in Model.Descartadas)
+            {
+                <li>@titulo <span class="text-secondary">— @EdicaoViewModel.MotivoLegivel(motivo)</span></li>
+            }
+        </ul>
+    </details>
+}
+<p class="small text-secondary mt-2">Redação: @Model.Resumo.ModeloChat</p>

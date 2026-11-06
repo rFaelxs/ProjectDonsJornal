@@ -9,6 +9,12 @@ using Jornal.Infrastructure.Ia;
 using Jornal.Infrastructure.Persistencia;
 using Jornal.Infrastructure.Perfis;
 using Jornal.Infrastructure.Recuperacao;
+using Jornal.Infrastructure.Geracao;
+using Jornal.Infrastructure.Pdf;
+using Jornal.Infrastructure.Entrega;
+using Jornal.Infrastructure.Ciclo;
+using Jornal.Core.Geracao;
+using Jornal.Core.Ciclo;
 using Jornal.Core.Perfis;
 using Jornal.Core.Recuperacao;
 using Microsoft.EntityFrameworkCore;
@@ -56,6 +62,14 @@ public static class ServicosInfraestrutura
         services.AddScoped<IPerfilService, PerfilService>();
         services.AddScoped<BuscaVetorial>();
         services.AddScoped<IRecuperador, Recuperador>();
+
+        services.AddScoped<IVerificador, VerificadorLlm>();
+        services.AddScoped<IRedator, RedatorLlm>();
+        services.AddSingleton<IEdicaoRenderer, RenderizadorPdf>();
+        services.AddScoped<Diagramador>();
+        services.AddScoped<IEntregaEdicao, EntregaEmPasta>();
+        services.AddScoped<IEdicoesService, EdicoesService>();
+        services.AddScoped<ICicloDiario, CicloDiarioService>();
 
         return services;
     }

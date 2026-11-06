@@ -1,6 +1,8 @@
 @model InicioViewModel
+@using Jornal.Core.Geracao
 @{
     ViewData["Title"] = "Início";
+    var hoje = Model.EdicaoDeHoje;
 }
 
 <section class="col-lg-8">
@@ -12,16 +14,59 @@
 
     @if (Model.Perfil is { } perfil)
     {
+        @if (hoje is { Status: StatusEdicao.Falhou })
+        {
+            <div class="alert alert-warning mt-4">
+                Não foi possível gerar a edição de hoje.
+                @if (Model.UltimaPronta is { } ultima)
+                {
+                    <span>Mostrando a edição nº @ultima.Numero de @ultima.DataRef.ToString("dd/MM").</span>
+                }
+            </div>
+        }
+
+        var mostrar = hoje is { Status: StatusEdicao.Pronta } ? hoje : Model.UltimaPronta;
+
         <div class="card mt-4">
             <div class="card-body">
-                <h2 class="h5">Olá, @perfil.Apelido</h2>
-                <p class="mb-2">
-                    Perfil na versão @perfil.Versao · @perfil.Categorias.Count categorias ·
-                    @perfil.Temas.Count temas · edição às @perfil.Horario.ToString("HH:mm")
-                </p>
-                <a class="btn btn-primary" asp-controller="Perfil" asp-action="Index">Ver meu perfil</a>
+                @if (hoje is { Status: StatusEdicao.Pronta })
+                {
+                    <h2 class="h5">A edição de hoje está pronta</h2>
+                }
+                else if (hoje is null)
+                {
+                    <h2 class="h5">A edição de hoje sai às @perfil.Horario.ToString("HH:mm")</h2>
+                }
+                else if (hoje.Status == StatusEdicao.Gerando)
+                {
+                    <h2 class="h5">A edição de hoje está sendo gerada…</h2>
+                }
+
+                @if (mostrar is not null)
+                {
+                    <p class="mb-2">
+                        Edição nº @mostrar.Numero de @mostrar.DataRef.ToString("dd/MM") ·
+                        @mostrar.MateriasPublicadas matérias · @mostrar.Paginas página(s)
+                    </p>
+                    <a class="btn btn-primary" asp-controller="Edicoes" asp-action="Pdf" asp-route-numero="@mostrar.Numero">Baixar PDF</a>
+                    <a class="btn btn-outline-primary" asp-controller="Edicoes" asp-action="Ver" asp-route-numero="@mostrar.Numero">Ler aqui</a>
+                }
+
+                @if (hoje is null || hoje.Status == StatusEdicao.Falhou)
+                {
+                    <form method="post" asp-controller="Edicoes" asp-action="Gerar" class="d-inline">
+                        <input type="hidden" name="refazer" value="@(hoje is not null ? "true" : "false")" />
+                        <button class="btn btn-outline-secondary" type="submit"
+                                onclick="this.disabled=true;this.textContent='Gerando…';this.form.submit();">Gerar agora</button>
+                    </form>
+                }
             </div>
         </div>
+
+        <p class="small text-secondary mt-3">
+            Perfil de @perfil.Apelido · versão @perfil.Versao · @perfil.Categorias.Count categorias ·
+            @perfil.Temas.Count temas · <a asp-controller="Perfil" asp-action="Index">ver perfil</a>
+        </p>
     }
     else
     {

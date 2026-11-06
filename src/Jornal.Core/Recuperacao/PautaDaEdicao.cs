@@ -75,7 +75,11 @@ public record TrechoRecuperado(
     string Fonte,
     string Link,
     DateTimeOffset PublicadoEm,
-    double Similaridade);
+    double Similaridade)
+{
+    /// <summary>Manchete original do item. Usada pelo redator extrativo e pelo descarte.</summary>
+    public string? Titulo { get; init; }
+}
 
 /// <summary>
 /// Tema ativo do perfil que não achou material. Não ganha seção e nada é completado com

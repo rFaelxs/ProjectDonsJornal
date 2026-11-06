@@ -16,6 +16,7 @@ public class JornalOptions
     public AiOptions Ai { get; set; } = new();
     public EntregaOptions Entrega { get; set; } = new();
     public PromptsOptions Prompts { get; set; } = new();
+    public AgendadorOptions Agendador { get; set; } = new();
 }
 
 public class RecuperacaoOptions
@@ -85,6 +86,9 @@ public class EdicaoOptions
 
     /// <summary>QR codes monocromáticos de 14 mm por matéria (RNF03, RNF04).</summary>
     public bool QrCodes { get; set; }
+
+    /// <summary>Endereço da página de avaliação impresso na marca de fim (RF32). {numero} vira o nº.</summary>
+    public string EnderecoAvaliacao { get; set; } = "http://localhost:5204/edicoes/{numero}";
 }
 
 public class PerfilOptions
@@ -138,6 +142,15 @@ public class EmbeddingOptions
 
     /// <summary>Tempo máximo de uma chamada de embedding. Carregar o modelo do disco pode passar de 100 s.</summary>
     public int TimeoutSegundos { get; set; } = 300;
+}
+
+public class AgendadorOptions
+{
+    /// <summary>Liga o agendador do ciclo diário no Jornal.Web (spec 07). O CLI nunca agenda.</summary>
+    public bool Ativo { get; set; } = true;
+
+    /// <summary>De quanto em quanto tempo o agendador confere os horários dos perfis.</summary>
+    public int IntervaloSegundos { get; set; } = 60;
 }
 
 public class EntregaOptions

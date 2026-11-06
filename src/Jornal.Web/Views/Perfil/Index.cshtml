@@ -12,10 +12,7 @@
     <a class="btn btn-outline-primary" asp-action="Editar">Editar perfil</a>
 </div>
 <p class="text-secondary">Versão @p.Versao · edição às @p.Horario.ToString("HH\\:mm") (horário de Brasília)</p>
-<div class="alert alert-info small">
-    A edição diária ainda não é gerada: o redator entra no marco M4 e o PDF com o agendador no M5.
-    A pauta que seria usada hoje sai no terminal com <code>dotnet run --project src/Jornal.Cli -- pauta</code>.
-</div>
+<p class="small"><a asp-controller="Edicoes" asp-action="Index">Ver as edições</a></p>
 
 <div class="row g-4 mt-1">
     <section class="col-md-6">

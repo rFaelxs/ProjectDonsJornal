@@ -43,8 +43,14 @@ public class Materia
     /// <summary>Só matérias verificadas aparecem no PDF (RN01).</summary>
     public bool Verificada { get; set; }
 
-    /// <summary>"sem_base" ou "verificador" quando descartada. Nulo quando publicada.</summary>
+    /// <summary>
+    /// "sem_base", "verificador" ou "validacao" quando descartada pelo RN01; "sem_espaco" quando
+    /// cortada para caber em 2 páginas. Nulo quando publicada.
+    /// </summary>
     public string? MotivoDescarte { get; set; }
+
+    /// <summary>prioridade × relevância do assunto (spec 05). Decide o corte por espaço (RNF05).</summary>
+    public double Score { get; set; }
 
     public List<MateriaFonte> Fontes { get; set; } = [];
 }

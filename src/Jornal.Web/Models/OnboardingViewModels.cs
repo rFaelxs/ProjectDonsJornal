@@ -128,4 +128,10 @@ public class InicioViewModel
 {
     public PerfilAtual? Perfil { get; init; }
     public int CategoriasDisponiveis { get; init; }
+
+    /// <summary>A edição de hoje, pronta ou falha. Null se ainda não saiu.</summary>
+    public Jornal.Core.Geracao.ResumoDaEdicao? EdicaoDeHoje { get; init; }
+
+    /// <summary>A última edição pronta, mostrada quando a de hoje falha (RN09).</summary>
+    public Jornal.Core.Geracao.ResumoDaEdicao? UltimaPronta { get; init; }
 }

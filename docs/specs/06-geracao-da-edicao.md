@@ -128,3 +128,25 @@ a principal nem a única da seção e renderiza de novo, até caber.
 - **CA-06.4** Toda matéria publicada tem pelo menos 1 `materia_fonte` com `papel = base`.
 - **CA-06.5** A edição sempre termina com a marca de fim, mesmo quando só uma matéria sobrevive.
 - **CA-06.6** Avaliação manual, numa amostra de 20 matérias reais: nenhuma com fato inventado. É um checklist do marco M4, não um teste automatizado.
+
+## Modo extrativo, sem LLM (✅ decidido em 06/11/2026)
+
+A edição não pode depender de um provider externo para existir. Quando não há chat configurado
+(sem chave de API) ou quando o chat falha no meio da geração, o `RedatorExtrativo` assume:
+
+- **Título**: a manchete do próprio veículo, cortada em 70 caracteres e 12 palavras.
+- **Linha fina**: a primeira frase do resumo do veículo, cortada em 12 palavras.
+- **Texto**: nenhum (formato breve). Fontes no rodapé, como em qualquer matéria.
+- **Manchete dupla**: vira duas matérias, porque juntar "A + B" exige redação.
+
+É seguro por construção: respeita o RN02 (nunca mais de 12 palavras seguidas do trecho) e o RN01
+(nada é reescrito, então não há afirmação sem fonte), e por isso não passa pelo verificador. O
+cabeçalho do PDF avisa "Modo extrativo", e a edição grava `prompt_versao = extrativo`. Sem chave,
+a edição inteira sai assim; com o chat falhando numa matéria, só ela sai assim, e
+`modelo_chat` registra "+ extrativo em N".
+
+Implementação: `RedatorLlm` (redator com LLM, validação local, verificador e as novas tentativas
+desta spec), `VerificadorLlm`, `RedatorExtrativo`, `ValidadorDeMateria` e `MontadorDeEdicao`.
+Os exemplos few-shot de `prompts/manchetes.v1.md` são originais, com fatos e veículos fictícios
+(RN06). CA-06.1 a CA-06.5 têm teste automatizado; CA-06.6 (20 matérias reais sem fato
+inventado) depende do chat configurado.

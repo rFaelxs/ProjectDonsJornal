@@ -84,6 +84,17 @@ Regra de dependência: `Core` não referencia ninguém; `Infrastructure` referen
 | `Relacionados.Selecionar` | Passo 4: exclui itens do assunto e duplicatas deles (RN04), exclui o que passa do limiar de mesmo fato (seria a mesma notícia de novo), no máximo 1 por dia no fuso do leitor e 2 no total. |
 | `Relacionados.NumerarReferencias` | Dá a cada trecho um id curto (`t_1`, `t_2`…) usado nos prompts para citar fonte. O mesmo trecho recebe o mesmo id em toda a pauta. |
 
+### Geração (spec 06)
+
+| Tipo | Função e decisões |
+|---|---|
+| `ValidadorDeMateria.Validar` | Validação local, sem LLM: fontes citadas existem e incluem pelo menos um trecho da base (CA-06.1), limites de tamanho (título 70, linha fina 140, texto 150 a 450, texto opcional no formato breve), exatamente um " + " na manchete dupla, e nenhuma sequência de 13 palavras igual a um trecho (RN02). A cópia é conferida campo a campo. Os problemas saem em português porque voltam para o redator. |
+| `InterpretadorRedacao` | Lê o JSON do redator e do verificador. Verificador que diz "aprovada" mas lista afirmação não sustentada conta como reprovado (RN01). |
+| `RedatorExtrativo` | O modo sem LLM: manchete e primeira frase do resumo do veículo, cortadas em 12 palavras, sem texto corrido. Seguro por construção para o RN01 e o RN02, por isso não passa pelo verificador. Manchete dupla vira duas matérias. `Encurtar` corta em palavra inteira, reserva espaço para as reticências e não deixa preposição solta no fim. |
+| `MontadorDeEdicao.Preencher` | Transforma o rascunho em matérias na ordem da pauta, liga as fontes pelo `item_id` (base e relacionados), grava as descartadas com `verificada = false` e o motivo, e promove o maior score aprovado se a principal caiu. Toda matéria publicada tem pelo menos uma fonte base (CA-06.4). |
+| `EdicaoImpressa` | O que o renderizador recebe: só as matérias publicadas, com veículo e data das fontes já resolvidos. Separado da entidade para o PDF não depender do EF e para o corte por espaço trabalhar em memória. |
+| `RegrasDoAgendador.PrecisaGerar` | Gera quando o horário do perfil já passou hoje e ainda não há edição de hoje. Dias anteriores nunca, porque a pergunta é sempre sobre hoje. |
+
 ## Jornal.Infrastructure
 
 ### Persistência
@@ -121,7 +132,7 @@ Regra de dependência: `Core` não referencia ninguém; `Infrastructure` referen
 | Tipo | Função e decisões |
 |---|---|
 | `FabricaDeChat.Criar` | Monta o `IChatClient` pela configuração: `Ollama` (local) ou `OpenAICompatible` (Groq por padrão; serve também para OpenAI e OpenRouter). Sem chave, devolve um `ChatIndisponivel`, que falha cada chamada com a instrução de configurar, em vez de derrubar a partida do site ou do CLI. A chave nunca fica no appsettings: vem de user-secrets (mesmo `UserSecretsId` no Web e no CLI) ou de variável de ambiente. |
-| `ExtratorDeTemas` | Monta o prompt `extrair-temas.v1` e pede JSON com temperatura 0. JSON inválido ganha uma segunda tentativa. Falha do provider (rede, modelo não baixado, timeout) vai direto para o fallback, sem repetir: repetir um timeout de CPU dobraria a espera na tela. O timeout é `Ai:Chat:TimeoutSegundos` (300 s), porque um modelo 7B frio em CPU passa dos 100 s padrão do `HttpClient`. |# Guia do código
+| `ExtratorDeTemas` | Monta o prompt `extrair-temas.v1` e pede JSON com temperatura 0. JSON inválido ganha uma segunda tentativa. Falha do provider (rede, modelo não baixado, timeout) vai direto para o fallback, sem repetir: repetir um timeout de CPU dobraria a espera na tela. O timeout é `Ai:Chat:TimeoutSegundos` (300 s), porque um modelo 7B frio em CPU passa dos 100 s padrão do `HttpClient`. |
 | `PerfilService.ListarCategoriasAsync` | Todas as categorias ativas; as que não têm feeds suficientes aparecem desabilitadas, com o motivo (RN08). |
 | `PerfilService.SugerirAuxiliaresAsync` | Consultas = embeddings das 4 categorias + embeddings dos temas específicos (gerados na hora). |
 | `PerfilService.SalvarAsync` | Valida RN07 antes de tocar no banco e RN08 contra a lista atual. Apelido novo cria o perfil na versão 1; apelido existente vira nova versão. Temas removidos são **desativados**, nunca apagados (o histórico precisa deles). Temas novos valem a partir da próxima edição (RN10). Tema geral sem categoria vai para a categoria escolhida mais próxima. O auxiliar aceito reaproveita o embedding do próprio item do catálogo. Cada resposta a sugestão vira (ou atualiza) uma linha em `sugestao_auxiliar`. O embedding é gerado uma vez e reaproveitado para escolher a categoria do tema geral. |
@@ -135,11 +146,25 @@ Regra de dependência: `Core` não referencia ninguém; `Infrastructure` referen
 | `Recuperador.MontarPautaAsync` | Recarrega o perfil completo, aplica RN10 (temas válidos até a próxima edição), faz uma busca por tema (uma por subtema quando a categoria tem subtemas), chama o `MontadorDePauta`, busca os relacionados só para assuntos de tema específico e numera as referências. Categoria e tema geral filtram pela categoria; específico e auxiliar buscam no acervo todo. |
 | `Recuperador.MontarConsultas` | Público e estático para poder ser testado: transforma o perfil na lista de (tema, vetor). |
 
+### Geração, PDF e ciclo (specs 06 e 07)
+
+| Tipo | Função e decisões |
+|---|---|
+| `RedatorLlm` | Uma chamada por assunto com `Prompts:Manchetes` (exemplos few-shot na mensagem de sistema), temperatura 0,4 e JSON. Até 2 tentativas quando o JSON é inválido ou a validação local recusa, com os problemas na nova tentativa. Depois, o verificador; reprovada, mais uma redação com "NÃO DIGA"; reprovada de novo, descartada. Sem chave (`ChatIndisponivel`), a edição inteira sai no modo extrativo; se o chat falha num assunto, só ele sai extrativo. O arquivo de prompt é lido a cada edição, então trocar `Prompts:Manchetes` muda o estilo sem recompilar (CA-06.3). |
+| `VerificadorLlm` | `Prompts:Verificador`, temperatura 0. Sem JSON válido em 2 tentativas, lança, e o redator troca a matéria pela versão extrativa. |
+| `RenderizadorPdf` | QuestPDF com licença Community e Source Serif 4 embutida (recurso do assembly). Cabeçalho e principal em largura total; o resto em 2 colunas com `BalanceHeight`, para as colunas terminarem juntas, e `ShowEntire` em cada matéria, para nenhuma ser partida entre colunas. Sem links (`Hyperlink` nunca é usado), só preto e cinza. Páginas contadas com o PdfPig. |
+| `Diagramador` | Renderiza e, enquanto passar de `Edicao:MaxPaginas`, tira a matéria de menor score que não seja a principal nem a única da seção; se só sobram seções de uma matéria, o limite de páginas vence. |
+| `EntregaEmPasta` | `data/edicoes/{apelido}/{data}-n{numero}.pdf` mais `ultima.pdf`, relativo à raiz do projeto (a pasta do `Jornal.slnx`), para o Web e o CLI gravarem no mesmo lugar. |
+| `CicloDiarioService` | As etapas da spec 07, cada uma registrada em `ciclo_execucao`. A edição é gravada como `gerando` antes do PDF, para o corte marcar as matérias e uma falha deixar rastro. Edição do dia já existente é erro (CA-07.4), a não ser com `Refazer`, que mantém o número. Na falha, ciclo e edição do dia ficam `falhou` e a última pronta continua valendo (RN09). |
+| `AgendadorEdicaoService` | `BackgroundService` hospedado no Web; confere os perfis a cada `Agendador:IntervaloSegundos` e roda um ciclo por vez. |
+| `EdicoesService` | Consultas da página `/edicoes` e do aviso do RN09. A ordenação vem antes da projeção para o record, porque o EF não traduz `OrderBy` sobre record já projetado. |
+
 ### Arquivos
 
 | Tipo | Função |
 |---|---|
 | `LocalizadorDeArquivos.Resolver` | Acha `prompts/` e `data/` subindo pelos diretórios a partir do diretório atual e do executável. O CLI roda da raiz, o Web roda em `src/Jornal.Web` e os testes em `bin/`. |
+| `LocalizadorDeArquivos.RaizDoProjeto` / `NoProjeto` | A pasta que tem o `Jornal.slnx`, base das pastas de saída como `data/edicoes`. |
 
 ## Jornal.Cli
 
@@ -151,6 +176,7 @@ Regra de dependência: `Core` não referencia ninguém; `Infrastructure` referen
 | `pauta` | `ComandoPauta` | Imprime a pauta exatamente como o redator vai recebê-la. `--data` sem hora usa o horário do ciclo daquele dia. |
 | `calibrar` | `ComandoCalibrar` | `--tema`: os N trechos mais próximos, com a linha do limiar atual. `--pares`: pares de fontes diferentes por faixa de similaridade, para fechar `LimiarMesmoFato`. |
 | `regerar-temas` | `Program.cs` | Regera o embedding dos temas dos perfis. |
+| `gerar` | `ComandoGerar` | Roda o ciclo na hora. `--sem-coleta` usa o acervo atual, `--refazer` gera de novo a edição do dia mantendo o número, `--data` gera a edição de outro dia no horário do perfil (a "edição seguinte" da demo). |
 
 `Program.cs`: o content root é o diretório de trabalho (para `data/` e `prompts/` funcionarem
 da raiz), mas o `appsettings.json` é carregado pelo caminho do executável. O log de
@@ -161,8 +187,9 @@ vez de matar o processo no meio de uma transação.
 
 | Peça | Função e decisões |
 |---|---|
-| `HomeController.Index` → `Views/Home/Index` | Resumo do perfil do navegador ou convite para o onboarding. |
-| `PerfilController.Index` → `Views/Perfil/Index` | O perfil salvo, em leitura, com o aviso de que a edição diária entra no M4/M5. |
+| `HomeController.Index` → `Views/Home/Index` | A edição de hoje (ou a hora em que ela sai), o aviso do RN09 com a última pronta quando a de hoje falhou, e o botão "Gerar agora". Sem perfil, o convite para o onboarding. |
+| `EdicoesController` → `Views/Edicoes/*` | `/edicoes` lista as edições; `/edicoes/{n}` mostra o jornal em HTML, com o mesmo conteúdo do PDF e a lista do que ficou de fora com o motivo; `/edicoes/{n}/pdf` baixa o arquivo; `POST /edicoes/gerar` roda o ciclo sem coleta, porque a coleta leva minutos. |
+| `PerfilController.Index` → `Views/Perfil/Index` | O perfil salvo, em leitura. |
 | `PerfilController.Novo` / `Editar` | Abrem o assistente: `Novo` no passo 1, `Editar` no passo 2 com o perfil atual. |
 | `PerfilController.Passo` → `Views/Perfil/Onboarding` + `_Passo*.cshtml` | Um POST por passo. O **passo atual vem do estado protegido, nunca do formulário**, para não dar para pular passos. "Voltar" refaz a tela anterior com o mesmo estado. |
 | `EstadoOnboarding` + `ProtetorDeEstado` | O que o assistente juntou viaja num campo oculto cifrado e assinado pelo Data Protection. Nada vai ao banco antes do "Salvar" (RF03), e o navegador não consegue alterar o estado. |

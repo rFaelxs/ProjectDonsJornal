@@ -7,10 +7,14 @@ namespace Jornal.Core.Comum;
 /// seções <c>## Sistema</c> e <c>## Usuário</c>. Os marcadores seguem um subconjunto de
 /// Mustache: <c>{{nome}}</c> e listas <c>{{#lista}}...{{/lista}}</c>.
 /// </summary>
-public partial record ModeloDePrompt(string Id, int Versao, string Sistema, string Usuario)
+public partial record ModeloDePrompt(string Id, int Versao, string Sistema, string Usuario, string? Exemplos = null)
 {
     /// <summary>"extrair-temas.v1", para gravar junto da edição qual versão gerou o quê.</summary>
     public string Identificador => $"{Id}.v{Versao}";
+
+    /// <summary>A mensagem de sistema com os exemplos few-shot, quando o arquivo tem a seção.</summary>
+    public string SistemaComExemplos =>
+        string.IsNullOrWhiteSpace(Exemplos) ? Sistema : $"{Sistema}\n\nEXEMPLOS\n{Exemplos}";
 
     public static ModeloDePrompt Ler(string conteudo)
     {
@@ -35,7 +39,7 @@ public partial record ModeloDePrompt(string Id, int Versao, string Sistema, stri
         var usuario = Secao(texto, "Usuário")
             ?? throw new FormatException("O prompt não tem a seção '## Usuário'.");
 
-        return new ModeloDePrompt(id, int.Parse(versao), sistema, usuario);
+        return new ModeloDePrompt(id, int.Parse(versao), sistema, usuario, Secao(texto, "Exemplos"));
     }
 
     /// <summary>

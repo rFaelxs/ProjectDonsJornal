@@ -54,7 +54,7 @@ try
         "pauta" => await ComandoPauta.ExecutarAsync(app.Services, argumentos, ct),
         "calibrar" => await ComandoCalibrar.ExecutarAsync(app.Services, argumentos, ct),
         "regerar-temas" => await RegerarTemasAsync(app.Services, ct),
-        "gerar" => NaoImplementado("gerar", "M5", "spec 07"),
+        "gerar" => await ComandoGerar.ExecutarAsync(app.Services, argumentos, ct),
         "comparar-rag" => NaoImplementado("comparar-rag", "M7", "spec 09"),
         "exportar-teste" => NaoImplementado("exportar-teste", "M6", "spec 08"),
         "excluir-usuario" => NaoImplementado("excluir-usuario", "M6", "spec 08"),
@@ -108,8 +108,11 @@ static int Ajuda()
           calibrar --pares [--min 0.75]       pares de fontes diferentes (mesmo fato)
           regerar-temas                       regera o embedding dos temas dos perfis
 
+        Edição (M4 e M5):
+          gerar [--apelido x] [--data AAAA-MM-DD] [--sem-coleta] [--refazer]
+                                              roda o ciclo e gera o PDF da edição
+
         Próximos marcos:
-          gerar [--data] [--sem-coleta]       roda o ciclo e gera o PDF            (M5)
           comparar-rag --tema "..."           com e sem RAG, lado a lado           (M7)
           exportar-teste --saida dados.csv                                         (M6)
           excluir-usuario <apelido>                                                (M6)

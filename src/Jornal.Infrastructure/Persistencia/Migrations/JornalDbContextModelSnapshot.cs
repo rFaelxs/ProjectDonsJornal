@@ -668,6 +668,10 @@ namespace Jornal.Infrastructure.Persistencia.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("ordem");
 
+                    b.Property<double>("Score")
+                        .HasColumnType("double precision")
+                        .HasColumnName("score");
+
                     b.Property<string>("Secao")
                         .IsRequired()
                         .HasMaxLength(120)

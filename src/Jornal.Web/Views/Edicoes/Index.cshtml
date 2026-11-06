@@ -1,0 +1,48 @@
+@model EdicoesViewModel
+@using Jornal.Core.Geracao
+@{
+    ViewData["Title"] = "Edições";
+}
+
+<h1 class="titulo">Edições de @Model.Apelido</h1>
+
+@if (Model.Edicoes.Count == 0)
+{
+    <p class="text-secondary">Nenhuma edição ainda. A primeira sai no horário do seu perfil, ou pela página inicial em "Gerar agora".</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Nº</th><th>Data</th><th>Situação</th><th>Matérias</th><th>Redação</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model.Edicoes)
+                {
+                    <tr>
+                        <td>@e.Numero</td>
+                        <td>@e.DataRef.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @switch (e.Status)
+                            {
+                                case StatusEdicao.Pronta: <span>Pronta · @e.Paginas pág.</span> break;
+                                case StatusEdicao.Falhou: <span class="text-danger">Falhou</span> break;
+                                default: <span class="text-secondary">Gerando…</span> break;
+                            }
+                        </td>
+                        <td>@e.MateriasPublicadas@(e.MateriasDescartadas > 0 ? $" (+{e.MateriasDescartadas} fora)" : "")</td>
+                        <td class="small text-secondary">@e.ModeloChat</td>
+                        <td class="text-end text-nowrap">
+                            @if (e.Status == StatusEdicao.Pronta)
+                            {
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Ver" asp-route-numero="@e.Numero">Ler</a>
+                                <a class="btn btn-sm btn-primary" asp-action="Pdf" asp-route-numero="@e.Numero">PDF</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

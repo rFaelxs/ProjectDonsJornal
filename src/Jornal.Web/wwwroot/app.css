@@ -89,3 +89,63 @@ html, body {
 }
 
 .tabela-temas td:first-child { min-width: 16rem; }
+
+.jornal {
+    background: #fff;
+    border: 1px solid var(--linha);
+    padding: 2rem 2.25rem;
+    max-width: 60rem;
+}
+
+.jornal-nome { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+
+.jornal-linha {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border-top: 2px solid var(--tinta);
+    border-bottom: 1px solid var(--tinta);
+    padding: 0.25rem 0;
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+}
+
+.jornal-aviso { font-size: 0.75rem; font-style: italic; color: var(--suave); margin: 0.3rem 0 0; }
+
+.materia-principal { margin: 1.25rem 0; }
+.materia-principal .materia-titulo { font-size: 2rem; font-weight: 700; }
+.materia-principal .materia-linha-fina { font-size: 1.1rem; }
+
+.jornal-colunas { column-count: 2; column-gap: 2rem; }
+.jornal-colunas .materia { break-inside: avoid; margin-bottom: 0.9rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--linha); }
+
+.jornal-secao {
+    font-family: system-ui, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-bottom: 1.5px solid var(--tinta);
+    padding-bottom: 0.15rem;
+    margin-bottom: 0.4rem;
+}
+
+.materia-titulo { font-size: 1.15rem; font-weight: 600; line-height: 1.2; margin: 0 0 0.2rem; }
+.materia-linha-fina { font-style: italic; margin: 0 0 0.25rem; }
+.materia-texto { text-align: justify; margin: 0 0 0.25rem; }
+.materia-relacionado { font-size: 0.85rem; margin: 0 0 0.2rem; }
+.materia-fontes { font-family: system-ui, sans-serif; font-size: 0.72rem; color: var(--suave); margin: 0; }
+
+.jornal-fim {
+    border-top: 4px double var(--tinta);
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    text-align: center;
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    .jornal { padding: 1.25rem 1rem; }
+    .jornal-colunas { column-count: 1; }
+}

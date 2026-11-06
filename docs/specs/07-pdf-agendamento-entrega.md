@@ -78,3 +78,20 @@ E-mail e impressão automática ficam como implementações futuras da mesma int
 - **CA-07.3** Com a geração forçada a falhar, o ciclo registra o erro, a edição do dia fica `falhou` e `/` mostra a última edição pronta com o aviso.
 - **CA-07.4** O agendador não gera duas edições no mesmo dia para o mesmo usuário, mesmo reiniciando o serviço.
 - **CA-07.5** Teste manual: impressão em preto e branco frente e verso com margens e leitura OK (checklist do M5).
+
+## Situação da implementação (06/11/2026)
+
+- PDF com QuestPDF e Source Serif 4 embutida (OFL, `src/Jornal.Infrastructure/Pdf/Fontes`),
+  cabeçalho e principal em largura total, o resto em 2 colunas equilibradas, cada matéria inteira
+  numa coluna, fontes por extenso, marca de fim e numeração "1/2". CA-07.1 e CA-07.2 com teste.
+- **Simplificado**: margens fixas de 18 mm × 15 mm, sem espelhamento frente e verso; QR codes
+  (`Edicao:QrCodes`) ainda não desenhados. Os dois são opcionais na spec.
+- Ciclo (`CicloDiarioService`): a edição é gravada com status `gerando` antes do PDF, para o corte
+  por espaço marcar as matérias (`motivo_descarte = sem_espaco`) e uma falha deixar rastro.
+  CA-07.3 e CA-07.4 com teste.
+- Agendador (`AgendadorEdicaoService`) ligado no Jornal.Web; `Jornal:Agendador:Ativo = false`
+  desliga. `jornal gerar` roda o mesmo ciclo pelo terminal.
+- Página `/edicoes`: lista, leitura em HTML (o mesmo conteúdo do PDF, com o que ficou de fora e
+  o motivo) e download do PDF. A página inicial mostra a edição do dia, o aviso do RN09 e o botão
+  "Gerar agora" (sem coleta).
+- CA-07.5 (impressão frente e verso) é manual e ainda não foi feito.

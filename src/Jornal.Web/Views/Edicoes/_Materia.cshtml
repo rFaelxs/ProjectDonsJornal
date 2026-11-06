@@ -1,0 +1,19 @@
+@model Jornal.Core.Geracao.MateriaImpressa
+
+<h3 class="materia-titulo">@Model.Titulo</h3>
+@if (!string.IsNullOrWhiteSpace(Model.LinhaFina))
+{
+    <p class="materia-linha-fina">@Model.LinhaFina</p>
+}
+@if (!string.IsNullOrWhiteSpace(Model.Texto))
+{
+    <p class="materia-texto">@Model.Texto</p>
+}
+@foreach (var r in Model.Relacionados)
+{
+    <p class="materia-relacionado"><strong>Antes:</strong> “@r.Frase” (@r.Veiculo, @r.Data.ToString("dd/MM"))@(string.IsNullOrWhiteSpace(r.Status) ? "" : $" · {r.Status}")</p>
+}
+@if (Model.Fontes.Count > 0)
+{
+    <p class="materia-fontes">Fontes: @string.Join(" · ", Model.Fontes.Select(f => $"{f.Veiculo}, {f.Data:dd/MM}"))</p>
+}

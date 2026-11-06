@@ -12,10 +12,14 @@ public class ChatFake(params object[] respostas) : IChatClient
 
     public int Chamadas { get; private set; }
 
+    /// <summary>As mensagens de cada chamada, na ordem, para conferir o prompt enviado.</summary>
+    public List<IReadOnlyList<ChatMessage>> Conversas { get; } = [];
+
     public Task<ChatResponse> GetResponseAsync(
         IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
     {
         Chamadas++;
+        Conversas.Add(messages.ToList());
         var proxima = _respostas.Count > 0 ? _respostas.Dequeue() : "";
 
         if (proxima is Exception e) throw e;

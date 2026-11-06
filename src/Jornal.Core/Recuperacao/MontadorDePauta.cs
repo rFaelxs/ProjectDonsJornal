@@ -43,7 +43,9 @@ public record CandidatoTrecho(
     float[] Embedding,
     double Similaridade,
     /// <summary>O <c>duplicata_de</c> do item, usado só no filtro dos relacionados (RN04).</summary>
-    Guid? DuplicataDe = null);
+    Guid? DuplicataDe = null,
+    /// <summary>Manchete original do item.</summary>
+    string? Titulo = null);
 
 /// <summary>Os candidatos que a busca trouxe para um tema, sem corte de limiar.</summary>
 public record BuscaPorTema(TemaDaPauta Tema, IReadOnlyList<CandidatoTrecho> Candidatos);
@@ -261,7 +263,7 @@ public static class MontadorDePauta
     }
 
     public static TrechoRecuperado Recuperado(CandidatoTrecho t, double sim) =>
-        new(t.TrechoId, t.ItemId, RefPrompt: "", t.Texto, t.Fonte, t.Link, t.PublicadoEm, sim);
+        new(t.TrechoId, t.ItemId, RefPrompt: "", t.Texto, t.Fonte, t.Link, t.PublicadoEm, sim) { Titulo = t.Titulo };
 
     private static (List<AssuntoInterno> Pauta, List<AssuntoInterno> Sugestoes) Selecionar(
         List<AssuntoInterno> assuntos, List<TemaDaPauta> temas, ParametrosDaPauta p)

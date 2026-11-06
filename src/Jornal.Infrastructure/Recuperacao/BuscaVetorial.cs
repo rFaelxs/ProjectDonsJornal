@@ -35,7 +35,8 @@ public class BuscaVetorial(JornalDbContext db)
                 SELECT t.id, t.item_id, t.texto, t.fonte, i.link, t.publicado_em, t.categoria_id,
                        t.embedding::real[] AS vetor,
                        1 - (t.embedding <=> @q) AS sim,
-                       i.duplicata_de
+                       i.duplicata_de,
+                       i.titulo
                 FROM trecho t
                 JOIN item i ON i.id = t.item_id
                 WHERE t.publicado_em >= @desde
@@ -71,7 +72,8 @@ public class BuscaVetorial(JornalDbContext db)
                     CategoriaId: leitor.GetGuid(6),
                     Embedding: leitor.GetFieldValue<float[]>(7),
                     Similaridade: leitor.GetDouble(8),
-                    DuplicataDe: leitor.IsDBNull(9) ? null : leitor.GetGuid(9)));
+                    DuplicataDe: leitor.IsDBNull(9) ? null : leitor.GetGuid(9),
+                    Titulo: leitor.GetString(10)));
         }
 
         await transacao.CommitAsync(ct);

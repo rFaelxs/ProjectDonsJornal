@@ -1,5 +1,6 @@
 using Jornal.Core.Comum;
 using Jornal.Infrastructure;
+using Jornal.Infrastructure.Ciclo;
 using Jornal.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,6 +16,9 @@ builder.Services.AddOptions<JornalOptions>()
 builder.Services.AddJornalInfrastructure(builder.Configuration);
 builder.Services.AddDataProtection();
 builder.Services.AddSingleton<ProtetorDeEstado>();
+
+if (builder.Configuration.GetValue("Jornal:Agendador:Ativo", true))
+    builder.Services.AddHostedService<AgendadorEdicaoService>();
 
 var app = builder.Build();
 

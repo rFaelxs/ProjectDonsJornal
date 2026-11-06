@@ -103,8 +103,8 @@ docker exec -i jornal-postgres pg_restore -U jornal -d jornal --clean < data/dem
 | M1 | `catalogo.json` completo, `validar-feeds`, ≥ 2 feeds ativos por categoria da demo | ✅ |
 | M2 | `coletar` + indexação + dedup, coleta diária ligada | ✅ |
 | M3 | Onboarding web (MVC), `pauta`, calibração dos limiares | ✅ |
-| M4 | Prompts v1, redator + verificador | |
-| M5 | PDF A4, ciclo agendado, página `/edicoes` | |
+| M4 | Prompts v1, redator + verificador, modo extrativo sem LLM | ◐ código e testes prontos; falta avaliar 20 matérias reais com o Groq (CA-06.6) |
+| M5 | PDF A4, ciclo agendado, página `/edicoes` | ✅ (falta o teste de impressão, CA-07.5) |
 | M6 | Feedback, interpretação, confirmação, histórico | |
 | M7 | Demo ensaiada, comparação com e sem RAG, plano B | |
 
@@ -130,6 +130,24 @@ O chat roda na API do Groq. Para usar o modelo local, troque `Jornal:Ai:Chat` no
 (`Provider` `Ollama`, `Model` `qwen2.5:7b-instruct`, `Endpoint` `http://localhost:11434`). Em
 máquina sem GPU, a primeira chamada ao modelo local pode levar vários minutos (4,7 GB); quente, a
 extração de temas leva de 30 a 60 s.
+
+## Edição diária (M4 e M5)
+
+Com o site rodando (`dotnet run --project src/Jornal.Web`), o agendador gera a edição de cada
+perfil no horário dele. Se o site subir depois do horário, gera na hora, no mesmo dia. As edições
+ficam em `data/edicoes/{apelido}/` e na página `http://localhost:5204/edicoes`.
+
+Pelo terminal:
+
+```bash
+dotnet run --project src/Jornal.Cli -- gerar --apelido demo
+dotnet run --project src/Jornal.Cli -- gerar --apelido demo --sem-coleta --refazer
+dotnet run --project src/Jornal.Cli -- gerar --apelido demo --data 2026-11-07
+```
+
+Sem a chave do chat, a edição sai no **modo extrativo**: manchete e começo do resumo de cada
+veículo, com a fonte citada e um aviso no cabeçalho. Com a chave, o redator e o verificador
+(spec 06) assumem sozinhos.
 
 ## Coleta diária (M2)
 

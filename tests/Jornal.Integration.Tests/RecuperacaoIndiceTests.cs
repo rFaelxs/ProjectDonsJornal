@@ -58,6 +58,11 @@ public class RecuperacaoIndiceTests(BancoFixture banco)
             $"o plano deve citar um dos índices da spec 01. Plano obtido:\n{plano}");
     }
 
+    /// <summary>
+    /// Com a varredura sequencial desligada na sessão, o plano só cita o HNSW se o índice existir e
+    /// servir para a consulta. Sem isso, com 3 mil vetores aleatórios, a escolha do planejador fica
+    /// no limite e o teste oscilava conforme a ordem em que os outros testes inseriam dados.
+    /// </summary>
     [Fact]
     public async Task CA_01_2_busca_vetorial_pura_usa_o_indice_hnsw()
     {
@@ -69,7 +74,7 @@ public class RecuperacaoIndiceTests(BancoFixture banco)
             EXPLAIN SELECT id FROM trecho
             ORDER BY embedding <=> '{VetorLiteral(0.5f)}'::vector
             LIMIT 12
-            """);
+            """, preparacao: "SET enable_seqscan = off");
 
         plano.Should().Contain("ix_trecho_embedding",
             $"sem o HNSW a busca vetorial vira varredura completa. Plano obtido:\n{plano}");
@@ -154,10 +159,17 @@ public class RecuperacaoIndiceTests(BancoFixture banco)
             LIMIT 12
             """);
 
-    private static async Task<string> ExplicarAsync(string conexaoTexto, string sql)
+    private static async Task<string> ExplicarAsync(string conexaoTexto, string sql, string? preparacao = null)
     {
         await using var conexao = new NpgsqlConnection(conexaoTexto);
         await conexao.OpenAsync();
+
+        if (preparacao is not null)
+        {
+            await using var ajuste = new NpgsqlCommand(preparacao, conexao);
+            await ajuste.ExecuteNonQueryAsync();
+        }
+
         await using var cmd = new NpgsqlCommand(sql, conexao);
         await using var leitor = await cmd.ExecuteReaderAsync();
 
