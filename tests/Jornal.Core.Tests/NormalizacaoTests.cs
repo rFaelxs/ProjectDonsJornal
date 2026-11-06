@@ -9,8 +9,6 @@ namespace Jornal.Core.Tests;
 /// </summary>
 public class NormalizacaoTests
 {
-    // CA-04.4 — nenhum resumo passa de 600 caracteres nem contém tags HTML.
-
     [Fact]
     public void CA_04_4_resumo_nunca_passa_de_600_caracteres()
     {
@@ -49,8 +47,6 @@ public class NormalizacaoTests
     [Fact]
     public void CA_04_4_entidade_escapada_duas_vezes_nao_vira_tag()
     {
-        // Um feed mal gerado pode mandar "&amp;lt;script&amp;gt;". Depois de duas
-        // decodificações isso viraria tag se não removêssemos de novo.
         var resumo = NormalizadorItem.Resumo("Texto &amp;lt;script&amp;gt;alerta()&amp;lt;/script&amp;gt; fim");
 
         resumo.Should().NotContain("<").And.NotContain(">");
@@ -75,8 +71,6 @@ public class NormalizacaoTests
 
         NormalizadorItem.Resumo(texto).Should().Be(texto);
     }
-
-    // CA-04.5 — link com utm_* e fragmento gera o mesmo hash do link limpo.
 
     [Fact]
     public void CA_04_5_utm_e_fragmento_nao_mudam_o_hash()

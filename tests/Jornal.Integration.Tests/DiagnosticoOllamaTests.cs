@@ -45,8 +45,6 @@ public class DiagnosticoOllamaTests(ITestOutputHelper saida)
         saida.WriteLine($"futebol x IA       : {ac:F4}");
         saida.WriteLine($"economia x IA      : {bc:F4}");
 
-        // Se o lote estivesse devolvendo o mesmo vetor repetido, estas similaridades
-        // seriam 1.0 e tudo viraria duplicata.
         ab.Should().BeLessThan(0.93, "notícias de assuntos diferentes não são duplicatas");
         ac.Should().BeLessThan(0.93);
         bc.Should().BeLessThan(0.93);

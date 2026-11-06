@@ -1,0 +1,59 @@
+@model OnboardingViewModel
+@{
+    var linhas = Model.Estado.Temas
+        .Select(t => new LinhaDeTema { Texto = t.Texto, Tipo = t.Tipo, CategoriaId = t.CategoriaId })
+        .Concat(Enumerable.Range(0, 2).Select(_ => new LinhaDeTema()))
+        .ToList();
+}
+
+<h2 class="h5">Revise os temas</h2>
+<p class="text-secondary">
+    <strong>Específico</strong> é um assunto nomeado, que pode virar manchete (ex.: "concurso do
+    Banco Central"). <strong>Geral</strong> é uma área ampla, que reforça a seção da categoria.
+    Renomeie, troque o tipo, remova ou acrescente. Nada é salvo sem você confirmar.
+</p>
+
+@if (Model.Estado.ExtracaoUsouFallback)
+{
+    <div class="alert alert-warning">
+        O modelo de linguagem não respondeu, então cada frase do seu texto virou um tema. Ajuste à vontade.
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table align-middle tabela-temas">
+        <thead>
+            <tr><th>Tema</th><th>Tipo</th><th>Categoria</th><th class="text-center">Remover</th></tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < linhas.Count; i++)
+            {
+                var l = linhas[i];
+                <tr>
+                    <td>
+                        <input class="form-control" name="Temas[@i].Texto" value="@l.Texto" maxlength="200"
+                               placeholder="@(l.Texto is null ? "Novo tema (opcional)" : "")" />
+                    </td>
+                    <td>
+                        <select class="form-select" name="Temas[@i].Tipo">
+                            <option value="Especifico" selected="@(l.Tipo == TipoTemaExtraido.Especifico)">Específico</option>
+                            <option value="Geral" selected="@(l.Tipo == TipoTemaExtraido.Geral)">Geral</option>
+                        </select>
+                    </td>
+                    <td>
+                        <select class="form-select" name="Temas[@i].CategoriaId">
+                            <option value="" selected="@(l.CategoriaId is null)">Qualquer</option>
+                            @foreach (var c in Model.Escolhidas)
+                            {
+                                <option value="@c.Id" selected="@(l.CategoriaId == c.Id)">@c.Nome</option>
+                            }
+                        </select>
+                    </td>
+                    <td class="text-center">
+                        <input class="form-check-input" type="checkbox" name="Temas[@i].Remover" value="true" aria-label="Remover" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

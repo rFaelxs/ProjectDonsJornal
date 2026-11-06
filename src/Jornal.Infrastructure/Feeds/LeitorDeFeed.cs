@@ -32,7 +32,6 @@ public class LeitorDeFeed(
         {
             using var pedido = new HttpRequestMessage(HttpMethod.Get, uri);
 
-            // Cabeçalhos de cache: economizam banda e deixam o feed avisar que nada mudou.
             if (feed.ETag is { Length: > 0 } etag)
                 pedido.Headers.TryAddWithoutValidation("If-None-Match", etag);
             if (feed.UltimoModificadoEm is { } modificado)
@@ -100,11 +99,9 @@ public class LeitorDeFeed(
         var link = cru.Link.Trim();
         if (!Uri.TryCreate(link, UriKind.Absolute, out _)) return null;
 
-        // Item sem data no feed recebe a hora da coleta e o flag (spec 04).
         var dataEstimada = cru.Data is null;
         var publicadoEm = cru.Data ?? agora;
 
-        // Data no futuro é erro do feed; tratada como estimada para não furar a janela de 24h.
         if (publicadoEm > agora.AddHours(1))
         {
             publicadoEm = agora;

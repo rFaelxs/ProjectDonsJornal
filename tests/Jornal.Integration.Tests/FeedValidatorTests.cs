@@ -31,8 +31,6 @@ public class FeedValidatorTests
         return new FeedValidator(http, opcoes, NullLogger<FeedValidator>.Instance);
     }
 
-    // CA-02.2 — reprova 404, HTML que não é feed, e feed sem item recente, cada um com o motivo certo.
-
     [Fact]
     public async Task CA_02_2_reprova_url_que_responde_404()
     {
@@ -63,7 +61,6 @@ public class FeedValidatorTests
     public async Task CA_02_2_reprova_feed_cujo_item_mais_recente_passa_de_7_dias()
     {
         using var servidor = new ServidorHttpFake();
-        // 10 dias atrás: fora da janela de 7 dias do passo 3.
         var url = servidor.Rota("parado", FeedsFake.Rss(quantidade: 5, diasAtras: 10));
 
         var r = await CriarValidador().ValidateAsync(url, CancellationToken.None);
@@ -90,7 +87,6 @@ public class FeedValidatorTests
     public async Task Reprova_feed_com_menos_de_80_por_cento_dos_campos()
     {
         using var servidor = new ServidorHttpFake();
-        // Itens recentes e com data, mas sem link: falha no passo 4.
         var url = servidor.Rota("incompleto", FeedsFake.Rss(quantidade: 5, comLink: false));
 
         var r = await CriarValidador().ValidateAsync(url, CancellationToken.None);
@@ -98,8 +94,6 @@ public class FeedValidatorTests
         r.Aprovado.Should().BeFalse();
         r.Motivo.Should().Be("campos_incompletos");
     }
-
-    // CA-02.3 — aprova RSS 2.0 e Atom válidos, com itens recentes.
 
     [Fact]
     public async Task CA_02_3_aprova_rss_2_valido()
@@ -132,8 +126,6 @@ public class FeedValidatorTests
     public async Task Aprova_feed_que_o_syndication_recusa_usando_o_leitor_tolerante()
     {
         using var servidor = new ServidorHttpFake();
-        // Data "yyyy-MM-dd HH:mm:ss BRT" e entidades HTML: o Syndication desiste.
-        // Este caso foi encontrado em feeds brasileiros reais durante o M1.
         var url = servidor.Rota("torto", FeedsFake.RssComDataTortaEEntidade(quantidade: 5));
 
         var r = await CriarValidador().ValidateAsync(url, CancellationToken.None);
@@ -170,7 +162,6 @@ public class FeedValidatorTests
     [InlineData("2026-11-01T10:00:00-03:00")]
     [InlineData("2026-11-01 10:00:00 BRT")]
     [InlineData("Sun, 01 Nov 2026 10:00:00 -0300")]
-    // O TryParse valida o dia da semana contra a data: "Sun" porque 01/11/2026 é domingo.
     public void Leitor_analisa_os_formatos_de_data_que_aparecem_na_pratica(string texto)
     {
         LeitorSindicacao.DataTolerante(texto).Should().NotBeNull();

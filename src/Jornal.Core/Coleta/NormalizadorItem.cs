@@ -54,11 +54,8 @@ public static partial class NormalizadorItem
         limpo = BlocosNaoTextuais().Replace(limpo, " ");
         var decodificado = WebUtility.HtmlDecode(Tags().Replace(limpo, " "));
 
-        // Pode haver entidade dentro de entidade (&amp;nbsp;). Uma segunda passada resolve
-        // o caso comum sem abrir brecha para laço infinito.
         if (decodificado.Contains('&')) decodificado = WebUtility.HtmlDecode(decodificado);
 
-        // Se a decodificação revelou marcação, limpa de novo — pela mesma ordem.
         if (decodificado.Contains('<'))
         {
             decodificado = BlocosNaoTextuais().Replace(decodificado, " ");
@@ -79,8 +76,6 @@ public static partial class NormalizadorItem
 
         var janela = texto[..LimiteResumo];
 
-        // Último fim de frase na janela. Só vale se não cortar o resumo pela metade —
-        // abaixo de 60% do limite, um corte por palavra preserva mais informação.
         var fimDeFrase = janela.LastIndexOfAny(['.', '!', '?']);
         if (fimDeFrase >= LimiteResumo * 0.6)
             return janela[..(fimDeFrase + 1)].TrimEnd();
@@ -105,21 +100,17 @@ public static partial class NormalizadorItem
 
         var construtor = new UriBuilder(uri)
         {
-            // O host não distingue maiúsculas; o caminho distingue, então fica como está.
             Host = uri.Host.ToLowerInvariant(),
 
-            // O fragmento é navegação dentro da página, nunca identidade do conteúdo.
             Fragment = string.Empty
         };
 
-        // Porta padrão explícita viraria link diferente para o mesmo recurso.
         if ((uri.Scheme == Uri.UriSchemeHttp && uri.Port == 80) ||
             (uri.Scheme == Uri.UriSchemeHttps && uri.Port == 443))
             construtor.Port = -1;
 
         construtor.Query = FiltrarQuery(uri.Query);
 
-        // Barra final sozinha não muda o recurso.
         var resultado = construtor.Uri.ToString();
         if (construtor.Query.Length == 0 && resultado.EndsWith('/') && uri.AbsolutePath != "/")
             resultado = resultado[..^1];
@@ -139,7 +130,6 @@ public static partial class NormalizadorItem
                 return !chave.StartsWith("utm_", StringComparison.OrdinalIgnoreCase)
                        && !ParametrosDescartaveis.Contains(chave, StringComparer.OrdinalIgnoreCase);
             })
-            // Ordena para que a mesma URL com parâmetros em ordem diferente gere um hash só.
             .OrderBy(p => p, StringComparer.Ordinal)
             .ToList();
 

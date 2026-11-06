@@ -52,6 +52,15 @@ public record Assunto(
     /// </summary>
     public Assunto? Par { get; init; }
 
+    /// <summary>
+    /// Centróide dos embeddings da base. É o vetor de consulta dos relacionados (RF21) e o
+    /// critério de "mesma notícia" do RN04.
+    /// </summary>
+    public float[]? Centroide { get; init; }
+
+    /// <summary>O assunto pertence a um tema específico: só esses ganham relacionados (RF21).</summary>
+    public bool DeTemaEspecifico { get; init; }
+
     /// <summary>Fontes distintas no assunto. Máximo 4 (spec 05, passo 2).</summary>
     public int NumeroDeFontes => Base.Select(t => t.Fonte).Distinct().Count();
 }

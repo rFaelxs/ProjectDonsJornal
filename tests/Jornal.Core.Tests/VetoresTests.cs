@@ -33,14 +33,12 @@ public class VetoresTests
     [Fact]
     public void Escala_nao_muda_a_similaridade()
     {
-        // Cosseno mede direção, não comprimento.
         Vetores.SimilaridadeCosseno([1, 2, 3], [10, 20, 30]).Should().BeApproximately(1.0, 1e-6);
     }
 
     [Fact]
     public void Valor_conhecido_calculado_a_mao()
     {
-        // a=[1,0], b=[1,1] → cos = 1/(1*√2) = 0,7071
         Vetores.SimilaridadeCosseno([1, 0], [1, 1])
             .Should().BeApproximately(0.70710678, 1e-7);
     }
@@ -62,7 +60,6 @@ public class VetoresTests
     [Fact]
     public void Similaridade_distingue_vetores_proximos_mas_nao_iguais()
     {
-        // O caso que importa na prática: 0.93 separa duplicata de "mesmo assunto".
         float[] a = [1, 0, 0];
         float[] b = [0.95f, 0.05f, 0];
 

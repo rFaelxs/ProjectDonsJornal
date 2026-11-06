@@ -43,12 +43,10 @@ public class Indexador(
         var trechosGravados = 0;
         var duplicatas = 0;
 
-        // Em lotes, porque o gerador recebe vários textos por chamada (spec 04).
         foreach (var lote in pendentes.Chunk(opcoes.Ai.Embedding.TamanhoLote))
         {
             ct.ThrowIfCancellationRequested();
 
-            // Cada item pode virar mais de um trecho; o mapa liga texto → item.
             var textos = new List<string>();
             var donos = new List<(Item Item, int Ordem)>();
 
@@ -70,13 +68,8 @@ public class Indexador(
                 throw new InvalidOperationException(
                     $"O gerador devolveu {vetores.Count} embeddings para {textos.Count} textos.");
 
-            // Vetores já aceitos neste lote, que ainda não foram para o banco. Sem isto, duas
-            // notícias idênticas coletadas na mesma execução escapariam da deduplicação:
-            // a consulta SQL só vê o que já foi gravado. Lotes anteriores já estão no banco,
-            // então a lista reinicia a cada lote e fica limitada ao tamanho dele.
             var aceitosNoLote = new List<(Guid ItemId, float[] Vetor)>();
 
-            // Agrupa por item: a decisão de duplicata é por item, não por trecho.
             for (var i = 0; i < donos.Count; i++)
             {
                 var (item, ordem) = donos[i];
@@ -87,7 +80,6 @@ public class Indexador(
                         $"O modelo devolveu {vetor.Length} dimensões, mas o schema espera " +
                         $"{JornalDbContext.DimensoesEmbedding}. Confira Jornal:Ai:Embedding:Model.");
 
-                // Etapa 2 da deduplicação, avaliada no primeiro trecho de cada item (RF15).
                 if (ordem == 0)
                 {
                     var original = AcharMuitoSimilarNoLote(vetor, aceitosNoLote)
@@ -106,7 +98,6 @@ public class Indexador(
                     aceitosNoLote.Add((item.Id, vetor));
                 }
 
-                // Item marcado como duplicata não gera trecho nenhum.
                 if (item.DuplicataDe is not null) continue;
 
                 db.Trechos.Add(new Trecho
@@ -185,8 +176,6 @@ public class Indexador(
         var itemId = leitor.GetGuid(0);
         var similaridade = leitor.GetDouble(1);
 
-        // Entre 0.82 e 0.93 não é duplicata: vira o mesmo assunto na recuperação (RF20),
-        // o que permite citar várias fontes. Só acima de 0.93 é a mesma notícia.
         return similaridade >= opcoes.LimiarDuplicata ? itemId : null;
     }
 }

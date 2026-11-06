@@ -21,7 +21,6 @@ public class Trecho
     /// <summary>vector(1024) do bge-m3. Indexado com HNSW e vector_cosine_ops.</summary>
     public float[]? Embedding { get; set; }
 
-    // Metadados desnormalizados do item, para filtrar sem join (RF14).
     public DateTimeOffset PublicadoEm { get; set; }
     public Guid CategoriaId { get; set; }
     public Categoria? Categoria { get; set; }

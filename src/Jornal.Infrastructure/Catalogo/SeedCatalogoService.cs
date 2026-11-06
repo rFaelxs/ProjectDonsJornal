@@ -36,7 +36,6 @@ public class SeedCatalogoService(
         var feedsCriados = 0;
         var feedsIgnorados = 0;
 
-        // Textos que precisam de embedding novo, acumulados para uma chamada em lote.
         var pendentes = new List<EmbeddingPendente>();
 
         foreach (var arquivo in catalogo.Categorias)
@@ -97,7 +96,6 @@ public class SeedCatalogoService(
 
             foreach (var feedArquivo in arquivo.Feeds)
             {
-                // URL ainda não levantada: não entra no banco, para não poluir o catálogo.
                 if (feedArquivo.UrlPendente)
                 {
                     feedsIgnorados++;
@@ -106,7 +104,6 @@ public class SeedCatalogoService(
 
                 if (categoria.Feeds.Any(f => f.Url == feedArquivo.Url)) continue;
 
-                // Criado inativo de propósito: só o validador liga um feed (RN08).
                 categoria.Feeds.Add(new Feed
                 {
                     NomeVeiculo = feedArquivo.Veiculo,
@@ -157,7 +154,6 @@ public class SeedCatalogoService(
         bool forcar,
         Action<float[], string> aplicar)
     {
-        // O embedding sai de "{nome}: {descricao}" — o nome sozinho gera vetor pobre (RF09).
         var texto = $"{nome}: {descricao}";
         var hash = Sha256($"{modelo}|{texto}");
 

@@ -1,0 +1,19 @@
+@model OnboardingViewModel
+
+<h2 class="h5">Antes de começar</h2>
+<p>
+    Este é um projeto acadêmico. Para montar seu jornal guardamos só um <strong>apelido</strong>,
+    os interesses que você escolher e as avaliações das edições. Nenhum nome, e-mail ou dado
+    pessoal. Os dados podem ser exportados de forma anônima para a análise do teste de usuário e
+    apagados a qualquer momento.
+</p>
+
+<div class="mb-3 col-md-6">
+    <label class="form-label" for="Apelido">Apelido</label>
+    <input class="form-control" id="Apelido" name="Apelido" value="@Model.Estado.Apelido" maxlength="60" autocomplete="off" required />
+</div>
+
+<div class="form-check">
+    <input class="form-check-input" type="checkbox" id="Consentimento" name="Consentimento" value="true" required />
+    <label class="form-check-label" for="Consentimento">Li e aceito o termo acima.</label>
+</div>

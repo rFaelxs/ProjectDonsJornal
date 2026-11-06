@@ -17,8 +17,6 @@ public class SchemaTests(BancoFixture banco)
         "edicao", "materia", "materia_fonte", "avaliacao", "ajuste_perfil", "ciclo_execucao"
     ];
 
-    // CA-01.1 — a migration cria o schema completo, com a extensão vector e o índice HNSW.
-
     [Fact]
     public async Task CA_01_1_extensao_vector_instalada()
     {
@@ -64,7 +62,6 @@ public class SchemaTests(BancoFixture banco)
     {
         await using var db = banco.CriarContexto();
 
-        // atttypmod do tipo vector guarda as dimensões.
         var dimensoes = await EscalarAsync<int?>(banco.ConnectionString, """
             SELECT a.atttypmod
             FROM pg_attribute a

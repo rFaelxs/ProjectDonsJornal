@@ -1,0 +1,34 @@
+@model InicioViewModel
+@{
+    ViewData["Title"] = "Início";
+}
+
+<section class="col-lg-8">
+    <h1 class="titulo">Um jornal com começo, meio e fim.</h1>
+    <p class="lead">
+        Todo dia, de 1 a 2 páginas A4 montadas a partir dos seus interesses. Cada matéria cita a
+        fonte, e o jornal termina numa marca de fim.
+    </p>
+
+    @if (Model.Perfil is { } perfil)
+    {
+        <div class="card mt-4">
+            <div class="card-body">
+                <h2 class="h5">Olá, @perfil.Apelido</h2>
+                <p class="mb-2">
+                    Perfil na versão @perfil.Versao · @perfil.Categorias.Count categorias ·
+                    @perfil.Temas.Count temas · edição às @perfil.Horario.ToString("HH:mm")
+                </p>
+                <a class="btn btn-primary" asp-controller="Perfil" asp-action="Index">Ver meu perfil</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <p class="mt-4">
+            Há @Model.CategoriasDisponiveis categorias com fontes ativas. Escolha 4, conte o que quer
+            acompanhar e defina o horário da sua edição.
+        </p>
+        <a class="btn btn-primary btn-lg" asp-controller="Perfil" asp-action="Novo">Montar meu perfil</a>
+    }
+</section>

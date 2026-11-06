@@ -48,14 +48,11 @@ public static class LeitorSindicacao
     {
         var limpo = conteudo.TrimStart('﻿', '​').Trim();
 
-        // &nbsp; e companhia são válidos em HTML, mas não em XML sem DTD.
         foreach (var (entidade, substituto) in Entidades)
             limpo = limpo.Replace(entidade, substituto);
 
-        // Um & solto quebra o parser. Só escapa os que não iniciam entidade válida.
         limpo = Regex.Replace(limpo, @"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)", "&amp;");
 
-        // Lixo antes da declaração XML ou do primeiro elemento.
         var inicio = limpo.IndexOf("<?xml", StringComparison.Ordinal);
         if (inicio < 0) inicio = limpo.IndexOf('<');
         return inicio > 0 ? limpo[inicio..] : limpo;
@@ -74,7 +71,6 @@ public static class LeitorSindicacao
     {
         try
         {
-            // Lê só até o elemento raiz: basta o nome para classificar.
             using var leitor = XmlReader.Create(new StringReader(conteudo),
                 new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, CloseInput = true });
 
@@ -91,7 +87,6 @@ public static class LeitorSindicacao
         }
         catch (XmlException)
         {
-            // XML quebrado: quem chama tenta sanitizar e repetir.
         }
 
         return null;
@@ -113,9 +108,6 @@ public static class LeitorSindicacao
                 Data: EscolherData(i.PublishDate, i.LastUpdatedTime),
                 Resumo: i.Summary?.Text ?? TextoDoConteudo(i)))];
         }
-        // Catch largo de propósito: este método é a tentativa otimista. Qualquer recusa do
-        // Syndication — XML inválido, data fora do RFC 822, `<rss>` sem atributo version —
-        // significa apenas "use o leitor tolerante", nunca "falhe o feed".
         catch (Exception e) when (e is not OperationCanceledException)
         {
             return null;
@@ -180,7 +172,6 @@ public static class LeitorSindicacao
                 DateTimeStyles.AssumeUniversal, out var direto))
             return direto;
 
-        // Troca nomes de fuso por deslocamento e tenta de novo.
         foreach (var (nome, deslocamento) in Fusos)
         {
             if (!limpo.EndsWith(nome, StringComparison.OrdinalIgnoreCase)) continue;

@@ -60,7 +60,6 @@ public class ValidacaoFeedsService(
                 feed.Ativo = resultado.Aprovado;
                 feed.ValidadoEm = agora;
 
-                // Aprovar zera o contador: o feed voltou a responder.
                 if (resultado.Aprovado) feed.FalhasConsecutivas = 0;
             }
 
@@ -82,8 +81,6 @@ public class ValidacaoFeedsService(
     {
         var minimo = options.Value.Perfil.MinimoFeedsAtivosPorCategoria;
 
-        // O filtro e a ordenação vêm antes da projeção: o EF não traduz um Where sobre
-        // propriedade de record já projetado.
         return await db.Categorias
             .Where(c => c.Ativa && c.Feeds.Count(f => f.Ativo) < minimo)
             .OrderBy(c => c.Slug)

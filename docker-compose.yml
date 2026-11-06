@@ -30,6 +30,11 @@ services:
   ollama:
     image: ollama/ollama:latest
     container_name: jornal-ollama
+    environment:
+      # Em CPU com disco lento, o qwen2.5 7B leva mais de 5 min para carregar do zero, e o
+      # Ollama desiste aos 5 min por padrão. Depois de carregado, fica residente por 2 h.
+      OLLAMA_LOAD_TIMEOUT: 15m
+      OLLAMA_KEEP_ALIVE: 2h
     ports:
       - "11434:11434"
     volumes:

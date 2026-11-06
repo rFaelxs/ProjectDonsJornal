@@ -1,0 +1,82 @@
+@model PerfilViewModel
+@{
+    ViewData["Title"] = "Meu perfil";
+    var p = Model.Perfil;
+    var especificos = p.Temas.Where(t => t.Tipo == TipoTemaExtraido.Especifico).ToList();
+    var gerais = p.Temas.Where(t => t.Tipo == TipoTemaExtraido.Geral).ToList();
+    var auxiliares = p.Sugestoes.Where(s => s.Resposta == RespostaSugestao.Aceito).ToList();
+}
+
+<div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2">
+    <h1 class="titulo">Perfil de @p.Apelido</h1>
+    <a class="btn btn-outline-primary" asp-action="Editar">Editar perfil</a>
+</div>
+<p class="text-secondary">Versão @p.Versao · edição às @p.Horario.ToString("HH\\:mm") (horário de Brasília)</p>
+<div class="alert alert-info small">
+    A edição diária ainda não é gerada: o redator entra no marco M4 e o PDF com o agendador no M5.
+    A pauta que seria usada hoje sai no terminal com <code>dotnet run --project src/Jornal.Cli -- pauta</code>.
+</div>
+
+<div class="row g-4 mt-1">
+    <section class="col-md-6">
+        <h2 class="h5">Categorias</h2>
+        <ul class="list-group">
+            @foreach (var c in p.Categorias)
+            {
+                var subtemas = Model.NomesDosSubtemas(c).ToList();
+                <li class="list-group-item">
+                    <strong>@Model.NomeDaCategoria(c.CategoriaId)</strong>
+                    @if (subtemas.Count > 0)
+                    {
+                        <div class="small text-secondary">@string.Join(" · ", subtemas)</div>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="col-md-6">
+        <h2 class="h5">Temas específicos <span class="text-secondary small">viram manchete</span></h2>
+        @if (especificos.Count == 0)
+        {
+            <p class="text-secondary">Nenhum.</p>
+        }
+        <ul class="list-unstyled">
+            @foreach (var t in especificos)
+            {
+                <li>@t.Texto <span class="text-secondary small">@Model.NomeDaCategoria(t.CategoriaId)</span></li>
+            }
+        </ul>
+
+        @if (gerais.Count > 0)
+        {
+            <h2 class="h5 mt-3">Temas gerais <span class="text-secondary small">reforçam a seção</span></h2>
+            <ul class="list-unstyled">
+                @foreach (var t in gerais)
+                {
+                    <li>@t.Texto <span class="text-secondary small">@Model.NomeDaCategoria(t.CategoriaId)</span></li>
+                }
+            </ul>
+        }
+
+        <h2 class="h5 mt-3">Temas auxiliares <span class="text-secondary small">bloco de sugestões</span></h2>
+        @if (auxiliares.Count == 0)
+        {
+            <p class="text-secondary">Nenhum aceito.</p>
+        }
+        <ul class="list-unstyled">
+            @foreach (var s in auxiliares)
+            {
+                <li>@s.Sugestao.Nome</li>
+            }
+        </ul>
+    </section>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(p.TextoLivre))
+{
+    <section class="mt-4">
+        <h2 class="h6 text-secondary">O que você escreveu</h2>
+        <blockquote class="texto-livre">@p.TextoLivre</blockquote>
+    </section>
+}

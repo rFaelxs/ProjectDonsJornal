@@ -48,14 +48,10 @@ public class RecuperacaoIndiceTests(BancoFixture banco)
         await using var db = banco.CriarContexto();
         var (_, categoriaId, itemId) = await SemearAsync(db, "explain");
 
-        // O planejador só prefere índice com volume. 3 mil trechos já passam do ponto
-        // em que o seq scan deixa de ser mais barato.
         await InserirTrechosEmMassaAsync(banco.ConnectionString, itemId, categoriaId, 3000);
 
         var plano = await ExplicarConsultaDaPautaAsync(banco.ConnectionString, categoriaId);
 
-        // A consulta é a do passo 1 da spec 05: janela de 24h, filtro de categoria e
-        // ordenação por distância de cosseno.
         plano.Should().NotContain("Seq Scan on trecho",
             $"a consulta da pauta precisa usar índice. Plano obtido:\n{plano}");
         plano.Should().MatchRegex("ix_trecho_(embedding|categoria_id_publicado_em|publicado_em)",
@@ -78,8 +74,6 @@ public class RecuperacaoIndiceTests(BancoFixture banco)
         plano.Should().Contain("ix_trecho_embedding",
             $"sem o HNSW a busca vetorial vira varredura completa. Plano obtido:\n{plano}");
     }
-
-    // --- apoio ---
 
     private static async Task<(Guid feedId, Guid categoriaId, Guid itemId)> SemearAsync(
         DbContext contexto, string sufixo)
@@ -146,7 +140,6 @@ public class RecuperacaoIndiceTests(BancoFixture banco)
         cmd.Parameters.AddWithValue("quantidade", quantidade);
         await cmd.ExecuteNonQueryAsync();
 
-        // Sem estatísticas atualizadas o planejador decide no escuro.
         await using var analyze = new NpgsqlCommand("ANALYZE trecho", conexao);
         await analyze.ExecuteNonQueryAsync();
     }

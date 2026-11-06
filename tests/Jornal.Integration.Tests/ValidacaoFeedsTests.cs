@@ -145,9 +145,6 @@ public class ValidacaoFeedsTests(BancoFixture banco)
         relatorio.Feeds.Should().OnlyContain(f => f.CategoriaSlug == "alvo");
     }
 
-    // RN08 / base do CA-02.4 — a verificação que a spec 02 exige no fim do comando.
-    // O bloqueio na API de onboarding é implementado no M3 (spec 03).
-
     [Fact]
     public async Task RN08_categoria_com_menos_de_dois_feeds_ativos_aparece_no_relatorio()
     {

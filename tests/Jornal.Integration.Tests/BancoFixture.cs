@@ -22,7 +22,6 @@ public class BancoFixture : IAsyncLifetime
     {
         await _container.StartAsync();
 
-        // CA-01.1: é a própria migration que cria a extensão e o schema.
         await using var db = CriarContexto();
         await db.Database.MigrateAsync();
     }

@@ -23,14 +23,23 @@ public class RecuperacaoOptions
     /// <summary>Janela da pauta do dia (RF19).</summary>
     public int JanelaHoras { get; set; } = 24;
 
-    /// <summary>Similaridade de cosseno mínima entre o tema e o trecho (RN03).</summary>
-    public double LimiarSimilaridade { get; set; } = 0.55;
+    /// <summary>
+    /// Similaridade de cosseno mínima entre um tema específico ou auxiliar e o trecho (RN03).
+    /// Calibrado em 06/11/2026 (docs/calibracao.md, medição 2).
+    /// </summary>
+    public double LimiarSimilaridade { get; set; } = 0.50;
+
+    /// <summary>
+    /// Mínimo para categorias e temas gerais, que já filtram pelos feeds da categoria. Mais baixo
+    /// porque o filtro garante o assunto; 0.55 derrubava seções inteiras.
+    /// </summary>
+    public double LimiarSimilaridadeCategoria { get; set; } = 0.45;
 
     /// <summary>Candidatos por tema antes do agrupamento.</summary>
     public int TopKPorTema { get; set; } = 12;
 
     /// <summary>Acima disto, dois trechos são o mesmo fato e viram um assunto (RF20).</summary>
-    public double LimiarMesmoFato { get; set; } = 0.82;
+    public double LimiarMesmoFato { get; set; } = 0.78;
 
     /// <summary>Até quantos dias atrás buscar contexto histórico (RF21).</summary>
     public int RelacionadosDias { get; set; } = 30;
@@ -38,8 +47,8 @@ public class RecuperacaoOptions
     /// <summary>Máximo de relacionados por assunto (RF21).</summary>
     public int RelacionadosMax { get; set; } = 2;
 
-    /// <summary>Limiar próprio dos relacionados, mais frouxo que o da base (spec 05, passo 4).</summary>
-    public double LimiarRelacionados { get; set; } = 0.60;
+    /// <summary>Limiar dos relacionados (spec 05, passo 4). Abaixo dele é o mesmo gênero, não o mesmo assunto.</summary>
+    public double LimiarRelacionados { get; set; } = 0.70;
 }
 
 public class ColetaOptions
@@ -107,6 +116,9 @@ public class ChatOptions
     public string Model { get; set; } = "qwen2.5:7b-instruct";
     public string Endpoint { get; set; } = "http://localhost:11434";
 
+    /// <summary>Tempo máximo de uma chamada de chat. Em CPU, um modelo 7B frio passa de 100 s.</summary>
+    public int TimeoutSegundos { get; set; } = 300;
+
     /// <summary>Nunca fica no appsettings — vem de variável de ambiente ou user-secrets.</summary>
     public string? ApiKey { get; set; }
 }
@@ -123,6 +135,9 @@ public class EmbeddingOptions
 
     /// <summary>Textos por chamada ao gerador (spec 04).</summary>
     public int TamanhoLote { get; set; } = 32;
+
+    /// <summary>Tempo máximo de uma chamada de embedding. Carregar o modelo do disco pode passar de 100 s.</summary>
+    public int TimeoutSegundos { get; set; } = 300;
 }
 
 public class EntregaOptions

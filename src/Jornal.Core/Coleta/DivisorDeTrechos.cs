@@ -24,7 +24,6 @@ public static class DivisorDeTrechos
         if (t.Length == 0) return r;
         if (r.Length == 0) return t;
 
-        // Evita "Título.. resumo" quando o título já termina em pontuação.
         var separador = t.EndsWith('.') || t.EndsWith('!') || t.EndsWith('?') ? " " : ". ";
         return t + separador + r;
     }
@@ -50,12 +49,10 @@ public static class DivisorDeTrechos
 
         foreach (var frase in frases)
         {
-            // Fecha a janela quando ela já tem conteúdo e a próxima frase a estouraria.
             if (tamanho > 0 && tamanho + frase.Length > TamanhoJanela)
             {
                 trechos.Add(Montar(prefixo, atual));
 
-                // Uma frase de sobreposição, para o contexto não quebrar na fronteira.
                 var ultima = atual[^1];
                 atual = [ultima];
                 tamanho = ultima.Length;
@@ -74,7 +71,6 @@ public static class DivisorDeTrechos
     {
         var corpo = string.Join(' ', frases).Trim();
 
-        // Não repete o título quando a janela já começa com ele (o primeiro trecho).
         return corpo.StartsWith(prefixo.TrimEnd(), StringComparison.Ordinal)
             ? corpo
             : prefixo + corpo;
@@ -93,7 +89,6 @@ public static class DivisorDeTrechos
         {
             if (texto[i] is not ('.' or '!' or '?')) continue;
 
-            // Só corta se houver espaço depois, para não quebrar em "Dr." ou "R$ 1.500".
             var proximo = i + 1 < texto.Length ? texto[i + 1] : ' ';
             if (proximo is not (' ' or '\n' or '\r' or '\t')) continue;
 

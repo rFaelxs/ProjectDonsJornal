@@ -34,7 +34,9 @@ LIMIT @topK;          -- 12
   consulta por subtema e junta os resultados.
 - **Filtro de categoria**: temas específicos e auxiliares **não** filtram por categoria, porque o
   assunto pode estar em qualquer feed. Categorias filtram pela própria categoria.
-- **Limiar (RN03)**: descarta trechos com `sim < 0.55`. Se não sobra nenhum, o tema vai para
+- **Limiar (RN03)**: descarta trechos com `sim < 0.50` (tema específico e auxiliar) ou `sim < 0.45`
+  (categoria e tema geral, que já filtram pela categoria). Valores calibrados em 06/11/2026
+  ([docs/calibracao.md](../calibracao.md)); a proposta inicial era 0.55 para todos. Se não sobra nenhum, o tema vai para
   `Omitidos` com o motivo `abaixo_do_limiar` e **não ganha seção**. Nada é completado com conteúdo
   de fora do acervo.
 
@@ -44,7 +46,7 @@ Os candidatos de **todos** os temas entram num agrupamento só, para que o mesmo
 duas seções:
 
 1. Ordena os trechos por similaridade com o tema, do maior para o menor.
-2. Agrupamento guloso: cada trecho entra no primeiro grupo cujo **centróide** tenha similaridade ≥ 0.82
+2. Agrupamento guloso: cada trecho entra no primeiro grupo cujo **centróide** tenha similaridade ≥ 0.78 (calibrado; era 0.82)
    com ele. Se não houver, abre um grupo novo.
 3. Cada grupo é um `Assunto` e pertence ao tema de maior `prioridade × sim` entre os seus trechos.
 4. Dentro do assunto, fica no máximo 1 trecho por fonte (o de maior similaridade) e no máximo 4 fontes.
@@ -74,9 +76,9 @@ Só para assuntos de **tema específico**:
 
 - Consulta com o centróide do assunto, `publicado_em` entre `agora − 30 dias` e `agora − 24h`.
   O limite de 30 dias vem de `RelacionadosDias`.
-- Sem filtro de categoria, com limiar de similaridade de 0.60.
+- Sem filtro de categoria, com limiar de similaridade de 0.70 (calibrado; era 0.60).
 - **RN04**: exclui os itens do próprio assunto, os itens com `duplicata_de` apontando para eles e
-  qualquer trecho com similaridade ≥ 0.82 com o centróide, porque seria a mesma notícia.
+  qualquer trecho com similaridade ≥ `LimiarMesmoFato` (0.78) com o centróide, porque seria a mesma notícia.
 - Prefere a diversidade temporal: no máximo 1 por dia, e no máximo 2 no total.
 - Cada relacionado leva a data e a fonte (RF22).
 - **Status (RF22)**: não é calculado na recuperação. O redator pode emitir o campo `status` (por exemplo,

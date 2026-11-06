@@ -38,7 +38,6 @@ public static class ComandoValidarFeeds
         Console.WriteLine();
         Console.WriteLine($"{relatorio.Aprovados} aprovados, {relatorio.Reprovados} reprovados.");
 
-        // RN08: a spec 02 exige esta lista no fim do comando.
         if (relatorio.CategoriasAbaixoDoMinimo.Count > 0)
         {
             Console.WriteLine();

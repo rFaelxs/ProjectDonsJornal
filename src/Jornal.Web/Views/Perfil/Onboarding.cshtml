@@ -1,0 +1,38 @@
+@model OnboardingViewModel
+@{
+    ViewData["Title"] = Model.Estado.Edicao ? "Editar perfil" : "Novo perfil";
+    var primeiro = Model.Estado.Edicao ? PassoOnboarding.Categorias : PassoOnboarding.Consentimento;
+    var etapas = OnboardingViewModel.Etapas.Where(e => e.Passo >= primeiro).ToList();
+}
+
+<h1 class="titulo">@ViewData["Title"]</h1>
+
+<ol class="etapas">
+    @foreach (var (passo, nome) in etapas)
+    {
+        <li class="@(passo == Model.Passo ? "atual" : passo < Model.Passo ? "feita" : "")">@nome</li>
+    }
+</ol>
+
+<form method="post" asp-controller="Perfil" asp-action="Passo" id="form-onboarding" class="col-lg-9"
+      data-mensagem-espera="@(Model.Passo == PassoOnboarding.TextoLivre ? "Separando os temas… pode levar alguns minutos" : "Aguarde…")">
+    <input type="hidden" name="Estado" value="@Model.EstadoProtegido" />
+
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <partial name="@($"_Passo{Model.Passo}")" model="Model" />
+
+    <div class="d-flex gap-2 mt-4">
+        @if (Model.Passo > primeiro)
+        {
+            <button type="submit" name="Acao" value="voltar" class="btn btn-outline-secondary" formnovalidate>Voltar</button>
+        }
+        <button type="submit" name="Acao" value="avancar" class="btn btn-primary" id="botao-avancar">
+            @(Model.Passo == PassoOnboarding.Horario ? "Salvar perfil" : "Continuar")
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/onboarding.js" asp-append-version="true"></script>
+}

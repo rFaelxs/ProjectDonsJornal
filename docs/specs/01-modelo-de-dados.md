@@ -51,7 +51,7 @@ O acervo **nunca é apagado** (RF16). Itens marcados como duplicata ficam guarda
 | `usuario` | `id` (GUID), `apelido` (pseudônimo, RNF06), `consentimento_em`, `criado_em` |
 | `perfil` | `id`, `usuario_id`, `texto_livre_original` (RF01), `horario_geracao` (`time`, RF05), `fuso`, `versao` (incrementa a cada ajuste aplicado) |
 | `perfil_categoria` | `perfil_id`, `categoria_id`, `subtemas_ids` (`uuid[]`, opcional), `prioridade` (1–5, padrão 3) |
-| `tema_perfil` | `id`, `perfil_id`, `tipo` (`especifico`/`auxiliar`), `texto`, `categoria_id` (nullable), `prioridade` (1–5), `profundidade` (`breve`/`normal`/`detalhada`), `embedding vector(1024)`, `ativo`, `valido_a_partir_da_edicao` (RN10) |
+| `tema_perfil` | `id`, `perfil_id`, `tipo` (`especifico`/`auxiliar`/`geral`), `texto`, `categoria_id` (nullable; sempre preenchido em `geral`), `prioridade` (1–5), `profundidade` (`breve`/`normal`/`detalhada`), `embedding vector(1024)`, `ativo`, `valido_a_partir_da_edicao` (RN10) |
 | `sugestao_auxiliar` | `id`, `perfil_id`, `ref_tipo` (`categoria`/`subtema`), `ref_id`, `similaridade`, `sugerido_em`, `resposta` (`aceito`/`recusado`/`pendente`), `respondido_em` (RF11, RF42) |
 
 Restrição RN07: `perfil_categoria` tem exatamente 4 linhas por perfil. A regra é validada no

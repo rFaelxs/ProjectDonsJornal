@@ -20,25 +20,21 @@ public class JornalDbContext(DbContextOptions<JornalDbContext> options) : DbCont
     /// </summary>
     public const int DimensoesEmbedding = 1024;
 
-    // Catálogo
     public DbSet<Categoria> Categorias => Set<Categoria>();
     public DbSet<Subtema> Subtemas => Set<Subtema>();
     public DbSet<Feed> Feeds => Set<Feed>();
     public DbSet<FeedValidacao> FeedValidacoes => Set<FeedValidacao>();
     public DbSet<ColetaFalha> ColetaFalhas => Set<ColetaFalha>();
 
-    // Acervo
     public DbSet<Item> Itens => Set<Item>();
     public DbSet<Trecho> Trechos => Set<Trecho>();
 
-    // Perfil
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<Perfil> Perfis => Set<Perfil>();
     public DbSet<PerfilCategoria> PerfilCategorias => Set<PerfilCategoria>();
     public DbSet<TemaPerfil> TemasPerfil => Set<TemaPerfil>();
     public DbSet<SugestaoAuxiliar> SugestoesAuxiliares => Set<SugestaoAuxiliar>();
 
-    // Edições e feedback
     public DbSet<Edicao> Edicoes => Set<Edicao>();
     public DbSet<Materia> Materias => Set<Materia>();
     public DbSet<MateriaFonte> MateriaFontes => Set<MateriaFonte>();
@@ -48,9 +44,6 @@ public class JornalDbContext(DbContextOptions<JornalDbContext> options) : DbCont
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
-        // Toda data vai para o banco em UTC (spec 01). Sem esta convenção, um feed que
-        // publica com offset -03:00 derruba o INSERT: o Npgsql só aceita offset 0 em
-        // timestamptz.
         configurationBuilder.Properties<DateTimeOffset>()
             .HaveConversion<Conversores.DataUtcConverter>();
         configurationBuilder.Properties<DateTimeOffset?>()
@@ -62,9 +55,6 @@ public class JornalDbContext(DbContextOptions<JornalDbContext> options) : DbCont
         modelBuilder.HasPostgresExtension("vector");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(JornalDbContext).Assembly);
 
-        // Tabelas no singular, como a spec 01 as nomeia (`trecho`, `materia_fonte`). Sem isto o
-        // EF usa o nome do DbSet e pluraliza, o que quebraria o SQL cru da recuperação
-        // (spec 05 consulta `FROM trecho t`).
         foreach (var entidade in modelBuilder.Model.GetEntityTypes())
             entidade.SetTableName(ParaSnakeCase(entidade.ClrType.Name));
     }

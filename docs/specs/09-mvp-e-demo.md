@@ -66,8 +66,9 @@ lado a lado, e a versão (b) lista as fontes.
 - `data/demo/edicao-1.pdf` e `data/demo/edicao-2.pdf` gerados na véspera.
 - Dump do banco da véspera (`data/demo/acervo.dump`) para restaurar se o Postgres der problema.
 - Vídeo de 2 a 3 minutos do roteiro "Feedback → edição 2", gravado no M7.
-- Se o Ollama estiver lento na máquina da apresentação: trocar `Ai:Chat:Provider` para a API externa
-  (já configurada e testada no M7).
+- O chat roda na API do Groq desde 06/11/2026. Se a rede da apresentação falhar ou a cota gratuita
+  acabar: trocar `Ai:Chat:Provider` para `Ollama` (modelo `qwen2.5:7b-instruct` já baixado) e
+  aquecer o modelo antes, porque a primeira carga em CPU passa de 5 min.
 
 ## Riscos
 

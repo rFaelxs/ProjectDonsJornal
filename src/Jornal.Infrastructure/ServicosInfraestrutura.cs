@@ -5,11 +5,17 @@ using Jornal.Core.Coleta;
 using Jornal.Infrastructure.Catalogo;
 using Jornal.Infrastructure.Coleta;
 using Jornal.Infrastructure.Feeds;
+using Jornal.Infrastructure.Ia;
 using Jornal.Infrastructure.Persistencia;
+using Jornal.Infrastructure.Perfis;
+using Jornal.Infrastructure.Recuperacao;
+using Jornal.Core.Perfis;
+using Jornal.Core.Recuperacao;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using OllamaSharp;
 
 namespace Jornal.Infrastructure;
@@ -29,8 +35,6 @@ public static class ServicosInfraestrutura
                 "ConnectionStrings:Jornal não configurada. Veja o appsettings.json.");
 
         services.AddDbContext<JornalDbContext>(options => options
-            // SplitQuery: o seed carrega categoria com subtemas e feeds de uma vez. Numa
-            // consulta só isso vira produto cartesiano, e o EF avisa sobre o custo.
             .UseNpgsql(conexao, npgsql => npgsql
                 .UseVector()
                 .UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery))
@@ -47,6 +51,12 @@ public static class ServicosInfraestrutura
         services.AddScoped<IColetaService, ColetaService>();
         services.AddScoped<IIndexador, Indexador>();
 
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<IExtratorDeTemas, ExtratorDeTemas>();
+        services.AddScoped<IPerfilService, PerfilService>();
+        services.AddScoped<BuscaVetorial>();
+        services.AddScoped<IRecuperador, Recuperador>();
+
         return services;
     }
 
@@ -61,8 +71,6 @@ public static class ServicosInfraestrutura
             .ConfigurePrimaryHttpMessageHandler(HandlerDeFeeds)
             .AddStandardResilienceHandler(r => ConfigurarResiliencia(r, opcoes));
 
-        // O leitor da coleta compartilha a configuração do validador, mas é um cliente
-        // próprio: o circuit breaker de um não deve derrubar o outro.
         services.AddHttpClient<IFeedReader, LeitorDeFeed>("coleta",
                 cliente => ConfigurarClienteDeFeeds(cliente, opcoes))
             .ConfigurePrimaryHttpMessageHandler(HandlerDeFeeds)
@@ -104,17 +112,14 @@ public static class ServicosInfraestrutura
     private static void AddJornalIa(this IServiceCollection services, JornalOptions opcoes)
     {
         services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(_ =>
-            new OllamaApiClient(new Uri(opcoes.Ai.Embedding.Endpoint), opcoes.Ai.Embedding.Model));
+            new OllamaApiClient(
+                new HttpClient
+                {
+                    BaseAddress = new Uri(opcoes.Ai.Embedding.Endpoint),
+                    Timeout = TimeSpan.FromSeconds(opcoes.Ai.Embedding.TimeoutSegundos)
+                },
+                opcoes.Ai.Embedding.Model));
 
-        services.AddSingleton<IChatClient>(_ => opcoes.Ai.Chat.Provider switch
-        {
-            "Ollama" => new OllamaApiClient(
-                new Uri(opcoes.Ai.Chat.Endpoint), opcoes.Ai.Chat.Model),
-
-            // OpenAICompatible entra no M7, junto com o plano B da demo (spec 09).
-            _ => throw new NotSupportedException(
-                $"Provider de chat '{opcoes.Ai.Chat.Provider}' ainda não implementado. " +
-                "Use 'Ollama' ou aguarde o marco M7.")
-        });
+        services.AddSingleton(_ => FabricaDeChat.Criar(opcoes.Ai.Chat));
     }
 }

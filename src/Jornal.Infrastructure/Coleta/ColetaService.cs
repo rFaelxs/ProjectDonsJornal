@@ -37,8 +37,6 @@ public class ColetaService(
             return new ColetaResumo(0, 0, 0, 0, 0);
         }
 
-        // Leitura em paralelo, no máximo N ao mesmo tempo (spec 04). A escrita no banco
-        // fica fora do paralelo: um DbContext não é seguro para uso concorrente.
         var limite = new SemaphoreSlim(opcoes.ParalelismoMaximo);
         var leituras = await Task.WhenAll(feeds.Select(async feed =>
         {
@@ -58,8 +56,6 @@ public class ColetaService(
         var itensNovos = 0;
         var ignoradosPorLink = 0;
 
-        // Hashes já conhecidos, para a etapa 1 da deduplicação (RF15). Carregados de uma vez:
-        // consultar item por item seria uma ida ao banco por notícia.
         var hashesDaLeitura = leituras
             .SelectMany(l => l.Resultado.Itens)
             .Select(i => i.LinkHash)
@@ -92,7 +88,6 @@ public class ColetaService(
                     Mensagem = falha.Mensagem
                 });
 
-                // 3 falhas consecutivas desativam o feed (spec 02).
                 if (rastreado.FalhasConsecutivas >= 3 && rastreado.Ativo)
                 {
                     rastreado.Ativo = false;
@@ -104,7 +99,6 @@ public class ColetaService(
                 continue;
             }
 
-            // Sucesso: zera o contador e guarda os cabeçalhos de cache.
             rastreado.FalhasConsecutivas = 0;
             rastreado.UltimaColetaEm = agora;
             rastreado.ETag = resultado.ETag;
@@ -112,8 +106,6 @@ public class ColetaService(
 
             if (resultado.NaoModificado) continue;
 
-            // Na primeira coleta de um feed, ignora o que é antigo, para não poluir a
-            // janela de 24h da recuperação (spec 04).
             var primeiraColeta = feed.UltimaColetaEm is null;
             var corteIdade = agora.AddDays(-opcoes.IdadeMaximaDiasPrimeiraColeta);
 
@@ -121,7 +113,6 @@ public class ColetaService(
             {
                 if (primeiraColeta && lido.PublicadoEm < corteIdade) continue;
 
-                // Etapa 1 da deduplicação: mesmo link, nem grava (RF15).
                 if (!hashesExistentes.Add(lido.LinkHash))
                 {
                     ignoradosPorLink++;
@@ -153,7 +144,6 @@ public class ColetaService(
             FeedsComFalha: comFalha,
             ItensNovos: itensNovos,
             ItensIgnoradosPorLink: ignoradosPorLink,
-            // A etapa 2 (similaridade) acontece na indexação, que tem os embeddings.
             ItensMarcadosDuplicata: 0);
 
         log.LogInformation(

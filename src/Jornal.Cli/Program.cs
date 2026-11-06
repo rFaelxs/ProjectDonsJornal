@@ -7,19 +7,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-// Ponto de entrada do comando `jornal`. Cada subcomando entra no marco da sua spec;
-// os que ainda não existem dizem isso em vez de falhar silenciosamente.
-
 var host = Host.CreateApplicationBuilder(args);
 
-// O content root fica no diretório de trabalho, para que caminhos como `data/catalogo.json` e
-// `prompts/manchetes.v1.md` funcionem ao rodar da raiz do repo. Mas o appsettings.json vive
-// ao lado do executável, então precisa ser carregado pelo caminho absoluto.
 host.Configuration.AddJsonFile(
     Path.Combine(AppContext.BaseDirectory, "appsettings.json"), optional: false, reloadOnChange: false);
+host.Configuration.AddUserSecrets(typeof(Argumentos).Assembly, optional: true);
+host.Configuration.AddEnvironmentVariables();
 
-// Num CLI o log de infraestrutura só atrapalha a leitura da saída. O que importa para o
-// usuário o próprio comando imprime; use --verboso para ver o resto.
 if (!args.Contains("--verboso"))
 {
     host.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
@@ -35,7 +29,6 @@ host.Services.AddJornalInfrastructure(host.Configuration);
 
 using var app = host.Build();
 
-// Ctrl+C cancela o comando em vez de matar o processo no meio de uma transação.
 using var cancelamento = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) =>
 {
@@ -52,14 +45,15 @@ try
     return args.FirstOrDefault() switch
     {
         "migrar" => await ComandoBanco.MigrarAsync(app.Services, ct),
-        "status" => await ComandoBanco.StatusAsync(app.Services, ct),
+        "status" => await ComandoBanco.StatusAsync(app.Services, argumentos.TemFlag("chat"), ct),
         "seed" => await ComandoSeed.ExecutarAsync(app.Services, argumentos, ct),
         "validar-feeds" => await ComandoValidarFeeds.ExecutarAsync(app.Services, argumentos, ct),
         "validar-url" => await ComandoValidarUrl.ExecutarAsync(app.Services, args, ct),
 
         "coletar" => await ComandoColetar.ExecutarAsync(app.Services, argumentos, ct),
-        "pauta" => NaoImplementado("pauta", "M3", "spec 05"),
-        "calibrar" => NaoImplementado("calibrar", "M3", "spec 09"),
+        "pauta" => await ComandoPauta.ExecutarAsync(app.Services, argumentos, ct),
+        "calibrar" => await ComandoCalibrar.ExecutarAsync(app.Services, argumentos, ct),
+        "regerar-temas" => await RegerarTemasAsync(app.Services, ct),
         "gerar" => NaoImplementado("gerar", "M5", "spec 07"),
         "comparar-rag" => NaoImplementado("comparar-rag", "M7", "spec 09"),
         "exportar-teste" => NaoImplementado("exportar-teste", "M6", "spec 08"),
@@ -72,6 +66,14 @@ try
 catch (OperationCanceledException)
 {
     return 130;
+}
+
+static async Task<int> RegerarTemasAsync(IServiceProvider sp, CancellationToken ct)
+{
+    using var escopo = sp.CreateScope();
+    var total = await escopo.ServiceProvider.GetRequiredService<Jornal.Core.Perfis.IPerfilService>().RegerarEmbeddingsAsync(ct);
+    Console.WriteLine($"{total} temas com embedding regerado.");
+    return 0;
 }
 
 static int NaoImplementado(string comando, string marco, string spec)
@@ -87,7 +89,7 @@ static int Ajuda()
 
         Banco:
           migrar                              aplica as migrations pendentes
-          status                              conexão, migrations, acervo e RN08
+          status [--chat]                     conexão, migrations, acervo, RN08 e chat
 
         Catálogo e feeds (M1):
           seed [--arquivo <caminho>]          carrega o catalogo.json no banco
@@ -99,9 +101,14 @@ static int Ajuda()
         Acervo (M2):
           coletar [--sem-indexar]             lê os feeds ativos, normaliza e indexa
 
+        Perfil e recuperação (M3):
+          pauta [--apelido x] [--data AAAA-MM-DD[THH:mm]]  imprime a pauta da edição
+          calibrar --tema "..." [--categoria slug] [--horas 24] [--top 20]
+                                              os trechos mais próximos, com similaridade
+          calibrar --pares [--min 0.75]       pares de fontes diferentes (mesmo fato)
+          regerar-temas                       regera o embedding dos temas dos perfis
+
         Próximos marcos:
-          pauta                               imprime a pauta da edição            (M3)
-          calibrar --tema "..."               os 20 trechos mais próximos          (M3)
           gerar [--data] [--sem-coleta]       roda o ciclo e gera o PDF            (M5)
           comparar-rag --tema "..."           com e sem RAG, lado a lado           (M7)
           exportar-teste --saida dados.csv                                         (M6)

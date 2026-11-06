@@ -44,7 +44,6 @@ public class GeradorEmbeddingFake(int dimensoes = 1024)
         for (var i = 0; i < dimensoes; i++)
             vetor[i] = (float)(aleatorio.NextDouble() * 2 - 1);
 
-        // Normaliza: a similaridade de cosseno fica previsível com vetores unitários.
         var norma = MathF.Sqrt(vetor.Sum(v => v * v));
         for (var i = 0; i < dimensoes; i++) vetor[i] /= norma;
 

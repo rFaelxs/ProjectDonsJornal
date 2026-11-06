@@ -37,14 +37,12 @@ public class DiagnosticoOllamaTests2(ITestOutputHelper saida)
         const string futebol = "Flamengo vence o clássico por 2 a 0 no Maracanã.";
         const string economia = "Banco Central mantém a taxa Selic em 10,5% ao ano.";
 
-        // Caminho suspeito: o adaptador IEmbeddingGenerator do OllamaSharp.
         IEmbeddingGenerator<string, Embedding<float>> gerador =
             new OllamaApiClient(new Uri(Endpoint), Modelo);
 
         var viaSharp = (await gerador.GenerateAsync([futebol],
             cancellationToken: CancellationToken.None))[0].Vector.ToArray();
 
-        // Caminho de referência: a própria API HTTP do Ollama.
         var httpFutebol = await ViaHttpAsync(futebol);
         var httpEconomia = await ViaHttpAsync(economia);
 

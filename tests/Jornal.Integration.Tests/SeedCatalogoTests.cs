@@ -38,7 +38,6 @@ public class SeedCatalogoTests(BancoFixture banco)
                     [
                         new FeedArquivo { Veiculo = "Canaltech", Url = "https://exemplo.test/canaltech.xml" },
                         new FeedArquivo { Veiculo = "Tecnoblog", Url = "https://exemplo.test/tecnoblog.xml" },
-                        // Marcador de URL não levantada: o seed deve ignorar.
                         new FeedArquivo { Veiculo = "A definir", Url = "<a confirmar no M1>" }
                     ]
                 }
@@ -59,8 +58,6 @@ public class SeedCatalogoTests(BancoFixture banco)
         return (seed, gerador, db);
     }
 
-    // CA-02.1 — o seed é idempotente: rodar duas vezes não duplica dados nem regera embeddings.
-
     [Fact]
     public async Task CA_02_1_primeira_execucao_cria_tudo_e_gera_embeddings()
     {
@@ -75,11 +72,9 @@ public class SeedCatalogoTests(BancoFixture banco)
         resumo.FeedsCriados.Should().Be(2);
         resumo.FeedsIgnoradosSemUrl.Should().Be(1, "a URL com marcador não entra no banco");
 
-        // Um embedding para a categoria, outro para o subtema.
         resumo.EmbeddingsGerados.Should().Be(2);
         gerador.TextosGerados.Should().Be(2);
 
-        // Uma chamada só: o gerador recebe os textos em lote.
         gerador.Chamadas.Should().Be(1);
     }
 
@@ -139,8 +134,6 @@ public class SeedCatalogoTests(BancoFixture banco)
         await primeiro.ExecutarAsync(Catalogo(), CancellationToken.None);
         await db1.DisposeAsync();
 
-        // A spec 02 manda regerar quando o modelo muda: vetores de modelos diferentes não
-        // são comparáveis entre si, então o acervo ficaria inconsistente.
         var (segundo, gerador, db2) = Montar("outro-modelo");
         await using var _ = db2;
 
@@ -160,7 +153,6 @@ public class SeedCatalogoTests(BancoFixture banco)
         await primeiro.ExecutarAsync(Catalogo(), CancellationToken.None);
         await db1.DisposeAsync();
 
-        // Recuperação de modelo corrompido: mesmo nome, mesmos textos, vetores errados.
         var (segundo, gerador, db2) = Montar();
         segundo.ForcarEmbeddings = true;
         await using var _ = db2;
@@ -197,8 +189,6 @@ public class SeedCatalogoTests(BancoFixture banco)
 
         var categoria = await db.Categorias.AsNoTracking().FirstAsync();
 
-        // RF09: o texto embutido é "{nome}: {descricao}". Comparar com o vetor que o
-        // gerador produz para esse texto exato prova a composição.
         var esperado = await gerador.GenerateAsync(
             ["Tecnologia e IA: Descrição da categoria de teste."],
             cancellationToken: CancellationToken.None);

@@ -13,7 +13,6 @@ public class UsuarioConfig : IEntityTypeConfiguration<Usuario>
         b.HasKey(u => u.Id);
         b.Property(u => u.Apelido).HasMaxLength(60).IsRequired();
 
-        // O apelido identifica o usuário na exportação do teste (spec 08).
         b.HasIndex(u => u.Apelido).IsUnique();
 
         b.HasOne(u => u.Perfil)
@@ -40,12 +39,8 @@ public class PerfilCategoriaConfig : IEntityTypeConfiguration<PerfilCategoria>
     {
         b.HasKey(pc => new { pc.PerfilId, pc.CategoriaId });
 
-        // uuid[]: subtemas são um recorte opcional dentro da categoria, nunca consultados
-        // isoladamente, então não justificam tabela própria.
         b.Property(pc => pc.SubtemasIds).HasColumnType("uuid[]");
 
-        // RN07 exige exatamente 4 linhas por perfil — contagem que o banco não checa.
-        // A regra fica em PerfilService e é coberta por teste (CA-03.1).
         b.ToTable(t => t.HasCheckConstraint("ck_perfil_categoria_prioridade", "prioridade BETWEEN 1 AND 5"));
 
         b.HasOne(pc => pc.Perfil)
@@ -75,7 +70,6 @@ public class TemaPerfilConfig : IEntityTypeConfiguration<TemaPerfil>
 
         b.ToTable(t => t.HasCheckConstraint("ck_tema_perfil_prioridade", "prioridade BETWEEN 1 AND 5"));
 
-        // A recuperação percorre os temas ativos do perfil a cada ciclo.
         b.HasIndex(t => new { t.PerfilId, t.Ativo });
 
         b.HasOne(t => t.Perfil)
@@ -98,7 +92,6 @@ public class SugestaoAuxiliarConfig : IEntityTypeConfiguration<SugestaoAuxiliar>
         b.Property(s => s.RefTipo).HasConversion<EnumSnakeCaseConverter<RefTipoSugestao>>().HasMaxLength(20);
         b.Property(s => s.Resposta).HasConversion<EnumSnakeCaseConverter<RespostaSugestao>>().HasMaxLength(20);
 
-        // CA-03.3: a mesma referência não é sugerida duas vezes para o mesmo perfil.
         b.HasIndex(s => new { s.PerfilId, s.RefTipo, s.RefId }).IsUnique();
 
         b.HasOne(s => s.Perfil)

@@ -26,7 +26,6 @@ public class FeedValidator(
 
     public async Task<FeedValidationResult> ValidateAsync(string url, CancellationToken ct)
     {
-        // Passo 1 — responde?
         var (conteudo, status, falha) = await BaixarAsync(url, ct);
         if (falha is not null)
         {
@@ -34,11 +33,9 @@ public class FeedValidator(
             return FeedValidationResult.Reprovado(falha, status);
         }
 
-        // Passo 2 — é RSS 2.0 ou Atom 1.0?
         var leitura = LeitorSindicacao.Ler(conteudo!);
         if (leitura is null)
         {
-            // A spec permite uma tentativa de sanitização (BOM, entidades HTML).
             leitura = LeitorSindicacao.Ler(LeitorSindicacao.Sanitizar(conteudo!));
             if (leitura is not null)
                 log.LogInformation("Feed {Url} só foi lido após sanitizar o XML", url);
@@ -58,7 +55,6 @@ public class FeedValidator(
         var corte = DateTimeOffset.UtcNow.AddDays(-DiasParaItemRecente);
         var recentes = leitura.Itens.Count(i => i.Data is { } d && d >= corte);
 
-        // Passo 3 — tem movimento recente?
         if (recentes < MinimoItensRecentes)
         {
             log.LogInformation(
@@ -68,7 +64,6 @@ public class FeedValidator(
                 false, status, leitura.Formato, recentes, total, "sem_itens_recentes");
         }
 
-        // Passo 4 — os itens vêm completos?
         var completos = leitura.Itens.Count(i =>
             !string.IsNullOrWhiteSpace(i.Titulo) &&
             !string.IsNullOrWhiteSpace(i.Link) &&

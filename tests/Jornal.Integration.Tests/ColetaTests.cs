@@ -57,8 +57,6 @@ public class ColetaTests(BancoFixture banco)
         await db.SaveChangesAsync();
     }
 
-    // CA-04.1 — coletar duas vezes o mesmo feed não cria itens novos.
-
     [Fact]
     public async Task CA_04_1_coletar_duas_vezes_o_mesmo_feed_nao_cria_itens_novos()
     {
@@ -83,8 +81,6 @@ public class ColetaTests(BancoFixture banco)
         await using var conferencia = banco.CriarContexto();
         (await conferencia.Itens.CountAsync()).Should().Be(5);
     }
-
-    // CA-04.3 — com 3 feeds e 1 devolvendo 500, grava os itens dos outros 2 e 1 coleta_falha.
 
     [Fact]
     public async Task CA_04_3_um_feed_com_erro_nao_impede_os_outros()
@@ -182,17 +178,12 @@ public class ColetaTests(BancoFixture banco)
         (await conferencia.ColetaFalhas.CountAsync()).Should().Be(0);
     }
 
-    // CA-04.2 — dois itens com links diferentes e similaridade ≥ 0.93: o segundo fica
-    // com duplicata_de e 0 trechos.
-
     [Fact]
     public async Task CA_04_2_item_muito_similar_vira_duplicata_e_nao_gera_trechos()
     {
         await banco.LimparCatalogoAsync();
         using var servidor = new ServidorHttpFake();
 
-        // Dois feeds com o MESMO texto em links diferentes. O gerador fake é
-        // determinístico pelo texto, então os embeddings saem idênticos (similaridade 1.0).
         const string textoRepetido = "Banco Central mantém a Selic em 10,5% ao ano.";
         var feedA = servidor.Rota("a", RssComUmItem("https://a.test/noticia", textoRepetido));
         var feedB = servidor.Rota("b", RssComUmItem("https://b.test/noticia", textoRepetido));
@@ -294,7 +285,6 @@ public class ColetaTests(BancoFixture banco)
         var trecho = await conferencia.Trechos.AsNoTracking()
             .Include(t => t.Item).FirstAsync();
 
-        // RF14: fonte, publicado_em e categoria_id ficam no trecho para filtrar sem join.
         trecho.Fonte.Should().Be(trecho.Item!.Fonte);
         trecho.CategoriaId.Should().Be(trecho.Item.CategoriaId);
         trecho.PublicadoEm.Should().BeCloseTo(trecho.Item.PublicadoEm, TimeSpan.FromSeconds(1));

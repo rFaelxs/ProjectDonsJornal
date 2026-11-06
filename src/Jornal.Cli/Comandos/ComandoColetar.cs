@@ -44,7 +44,6 @@ public static class ComandoColetar
         Console.WriteLine($"  Itens novos        : {resumo.ItensNovos}");
         Console.WriteLine($"  Ignorados por link : {resumo.ItensIgnoradosPorLink}");
 
-        // RF17: só é falha de verdade quando nenhum feed respondeu.
         if (resumo.TodosFalharam)
         {
             Console.Error.WriteLine();

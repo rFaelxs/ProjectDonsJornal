@@ -1,0 +1,42 @@
+@model OnboardingViewModel
+
+<h2 class="h5">Escolha exatamente @Model.CategoriasExigidas categorias</h2>
+<p class="text-secondary">
+    Elas viram as seções do jornal. Dentro de cada uma, marque subtemas se quiser um recorte;
+    sem subtemas, vale a categoria inteira.
+    <strong id="contador-categorias" data-exigidas="@Model.CategoriasExigidas"></strong>
+</p>
+
+<div class="row g-3">
+    @foreach (var c in Model.Catalogo)
+    {
+        var escolha = Model.Estado.Categorias.FirstOrDefault(e => e.CategoriaId == c.Id);
+        <div class="col-md-6">
+            <div class="card h-100 cartao-categoria @(c.Disponivel ? "" : "indisponivel")">
+                <div class="card-body">
+                    <div class="form-check">
+                        <input class="form-check-input caixa-categoria" type="checkbox" name="CategoriasIds" value="@c.Id"
+                               id="cat-@c.Id" checked="@(escolha is not null)" disabled="@(!c.Disponivel)" />
+                        <label class="form-check-label fw-semibold" for="cat-@c.Id">@c.Nome</label>
+                    </div>
+                    <p class="small text-secondary mb-2">@c.Descricao</p>
+                    @if (!c.Disponivel)
+                    {
+                        <p class="small text-danger mb-0">@c.MotivoIndisponivel</p>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-wrap gap-1">
+                            @foreach (var s in c.Subtemas)
+                            {
+                                <input type="checkbox" class="btn-check" name="SubtemasIds" value="@s.Id" id="sub-@s.Id"
+                                       checked="@(escolha?.SubtemasIds.Contains(s.Id) == true)" autocomplete="off" />
+                                <label class="btn btn-sm btn-outline-secondary chip" for="sub-@s.Id">@s.Nome</label>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

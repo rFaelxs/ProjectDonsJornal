@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] is string titulo ? $"{titulo} · " : "")O Seu Jornal</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/app.css" asp-append-version="true" />
+    <link rel="icon" type="image/png" href="~/favicon.png" />
+</head>
+<body>
+    <header class="cabecalho border-bottom">
+        <nav class="container d-flex align-items-baseline gap-4 py-3">
+            <a class="marca" asp-controller="Home" asp-action="Index">O Seu Jornal</a>
+            <a class="link-nav" asp-controller="Home" asp-action="Index">Início</a>
+            <a class="link-nav" asp-controller="Perfil" asp-action="Index">Meu perfil</a>
+        </nav>
+    </header>
+
+    <main class="container py-4">
+        @if (TempData["Aviso"] is string aviso)
+        {
+            <div class="alert alert-success">@aviso</div>
+        }
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

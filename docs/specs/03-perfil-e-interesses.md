@@ -47,6 +47,9 @@ O LLM recebe o texto livre e a lista das 4 categorias escolhidas, com o prompt
   área ampla que cabe numa seção.
 - Um tema geral que já coincide com uma categoria escolhida é descartado, porque a categoria já cobre
   o assunto. Os demais temas gerais viram subtema livre da categoria mais próxima.
+  ✅ *Implementado (06/11/2026)* como `tema_perfil` do tipo `geral`: prioridade 3, sempre com
+  categoria (a mais próxima por embedding, quando o LLM não deu uma), filtra a busca pela
+  categoria e reforça a seção dela. Nunca vira manchete.
 - `categoria_slug` pode ser `null` quando o tema não cai em nenhuma das 4. O tema continua valendo e
   é recuperado no acervo todo, sem filtro de categoria. Temas específicos não contam no limite de 4 (RN07).
 - **RF03**: a tela mostra a lista editável. O usuário pode renomear, excluir, adicionar e trocar o tipo
@@ -74,8 +77,10 @@ Seletor de hora (HH:mm), padrão 06:30, fuso `America/Sao_Paulo`. O horário def
 
 ### Passo 7: salvar (RF06)
 
-- Gera o embedding de cada `tema_perfil`. Para dar contexto ao vetor, o texto embutido é
-  `"{texto} ({nome da categoria})"` quando o tema tem categoria.
+- Gera o embedding de cada `tema_perfil` a partir do **próprio texto do tema**. ✅ *Revisto em
+  06/11/2026*: a proposta era embutir `"{texto} ({nome da categoria})"`, mas a calibração mostrou
+  que o sufixo puxa o vetor para o assunto genérico da categoria e piora todos os acertos
+  ([docs/calibracao.md](../calibracao.md), medição 2). A categoria segue decidindo seção e filtro.
 - O perfil é criado com `versao = 1`.
 
 ## Prioridades (RF04)

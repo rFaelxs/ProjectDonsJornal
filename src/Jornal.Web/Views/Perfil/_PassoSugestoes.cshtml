@@ -1,0 +1,51 @@
+@model OnboardingViewModel
+@{
+    var opcoes = new[] { (Valor: RespostaSugestao.Aceito, Rotulo: "Aceitar", Cor: "success"), (Valor: RespostaSugestao.Recusado, Rotulo: "Recusar", Cor: "secondary") };
+}
+
+<h2 class="h5">Talvez você goste</h2>
+<p class="text-secondary">
+    Temas do catálogo parecidos com o que você escolheu. Os aceitos aparecem só no bloco de
+    sugestões da edição, sem ocupar seções nem manchetes.
+</p>
+
+@if (Model.Estado.SugestoesIndisponiveis)
+{
+    <div class="alert alert-warning">
+        Não foi possível calcular sugestões agora: o modelo de embeddings não respondeu a tempo.
+        Pode seguir sem elas; dá para pedir de novo depois em "Editar perfil".
+    </div>
+}
+else if (Model.Estado.Sugestoes.Count == 0)
+{
+    <p>Nenhuma sugestão próxima o bastante desta vez.</p>
+}
+
+<ul class="list-group">
+    @foreach (var r in Model.Estado.Sugestoes)
+    {
+        var chave = OnboardingViewModel.ChaveDaSugestao(r.Sugestao);
+        <li class="list-group-item d-flex justify-content-between align-items-center gap-3 flex-wrap">
+            <div>
+                <strong>@r.Sugestao.Nome</strong>
+                @if (r.Sugestao.RefTipo == RefTipoSugestao.Subtema)
+                {
+                    <span class="small text-secondary">em @Model.NomeDaCategoria(r.Sugestao.CategoriaId)</span>
+                }
+                @if (!string.IsNullOrEmpty(r.Sugestao.ParecidoCom))
+                {
+                    <div class="small text-secondary">parecido com <em>@r.Sugestao.ParecidoCom</em></div>
+                }
+            </div>
+            <div class="btn-group" role="group">
+                @foreach (var o in opcoes)
+                {
+                    var id = $"{chave}-{o.Valor}".Replace(':', '-');
+                    <input type="radio" class="btn-check" name="Respostas[@chave]" value="@o.Valor" id="@id"
+                           checked="@(r.Resposta == o.Valor)" autocomplete="off" />
+                    <label class="btn btn-sm btn-outline-@o.Cor" for="@id">@o.Rotulo</label>
+                }
+            </div>
+        </li>
+    }
+</ul>

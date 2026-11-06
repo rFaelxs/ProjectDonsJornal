@@ -1,7 +1,11 @@
+using Jornal.Core.Comum;
 using Jornal.Core.Geracao;
+using Jornal.Infrastructure.Ia;
 using Jornal.Infrastructure.Persistencia;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Jornal.Cli.Comandos;
 
@@ -38,7 +42,7 @@ public static class ComandoBanco
     }
 
     /// <summary>Diagnóstico rápido: o banco responde, as migrations estão em dia, o acervo tem quanto.</summary>
-    public static async Task<int> StatusAsync(IServiceProvider sp, CancellationToken ct)
+    public static async Task<int> StatusAsync(IServiceProvider sp, bool testar, CancellationToken ct)
     {
         using var escopo = sp.CreateScope();
         var db = escopo.ServiceProvider.GetRequiredService<JornalDbContext>();
@@ -63,7 +67,6 @@ public static class ComandoBanco
         Console.WriteLine($"Edições prontas : " +
                           $"{await db.Edicoes.CountAsync(e => e.Status == StatusEdicao.Pronta, ct)}");
 
-        // RN08 é o que libera ou bloqueia o onboarding, então entra no status.
         var abaixo = await db.Categorias
             .Where(c => c.Ativa && c.Feeds.Count(f => f.Ativo) < 2)
             .Select(c => c.Slug)
@@ -76,6 +79,46 @@ public static class ComandoBanco
         else
             Console.WriteLine("RN08            : todas as categorias com 2+ feeds ativos");
 
-        return 0;
+        return await StatusDoChatAsync(escopo.ServiceProvider, testar, ct);
+    }
+
+    /// <summary>
+    /// Mostra qual chat está configurado. Com <c>--chat</c>, faz uma chamada curta de verdade
+    /// para confirmar endereço, modelo e chave.
+    /// </summary>
+    private static async Task<int> StatusDoChatAsync(IServiceProvider sp, bool testar, CancellationToken ct)
+    {
+        var opcoes = sp.GetRequiredService<IOptions<JornalOptions>>().Value.Ai.Chat;
+        var chat = sp.GetRequiredService<IChatClient>();
+
+        Console.WriteLine($"Chat            : {opcoes.Provider} · {opcoes.Model} · {opcoes.Endpoint}");
+
+        if (chat is ChatIndisponivel indisponivel)
+        {
+            Console.WriteLine($"                  INDISPONÍVEL: {indisponivel.Motivo}");
+            return 0;
+        }
+
+        if (!testar)
+        {
+            Console.WriteLine("                  (use --chat para testar com uma chamada real)");
+            return 0;
+        }
+
+        var relogio = System.Diagnostics.Stopwatch.StartNew();
+        try
+        {
+            var resposta = await chat.GetResponseAsync(
+                "Responda apenas com o JSON {\"ok\": true}.",
+                new Microsoft.Extensions.AI.ChatOptions { ResponseFormat = ChatResponseFormat.Json, Temperature = 0 },
+                ct);
+            Console.WriteLine($"                  respondeu em {relogio.Elapsed.TotalSeconds:F1} s: {resposta.Text.ReplaceLineEndings(" ")}");
+            return 0;
+        }
+        catch (Exception e) when (!ct.IsCancellationRequested)
+        {
+            Console.Error.WriteLine($"                  FALHOU em {relogio.Elapsed.TotalSeconds:F1} s: {e.Message}");
+            return 69;
+        }
     }
 }

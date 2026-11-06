@@ -14,7 +14,31 @@ Regras:
    couber em nenhuma delas — o tema continua valendo.
 2. Não invente temas que o texto não menciona.
 3. Não repita o mesmo tema nas duas listas.
-4. Responda apenas o JSON no formato pedido.
+4. Escreva cada tema curto, como o leitor escreveria (2 a 6 palavras), sem "quero" nem "acompanhar".
+5. Responda apenas o JSON, neste formato:
+
+```json
+{
+  "temas_especificos": [ { "texto": "...", "categoria_slug": "..." } ],
+  "temas_gerais": [ { "texto": "...", "categoria_slug": "..." } ]
+}
+```
+
+Exemplo. CATEGORIAS: carreira-emprego, tecnologia-ia, economia-financas, esportes.
+TEXTO: "Quero acompanhar o concurso do Banco Central, novidades do .NET e como anda a reforma tributária."
+Resposta:
+
+```json
+{
+  "temas_especificos": [
+    { "texto": "concurso do Banco Central", "categoria_slug": "carreira-emprego" },
+    { "texto": "novidades do .NET", "categoria_slug": "tecnologia-ia" }
+  ],
+  "temas_gerais": [
+    { "texto": "reforma tributária", "categoria_slug": "economia-financas" }
+  ]
+}
+```
 
 ## Usuário
 CATEGORIAS ESCOLHIDAS:

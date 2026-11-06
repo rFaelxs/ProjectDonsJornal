@@ -1,0 +1,22 @@
+@model OnboardingViewModel
+
+<h2 class="h5">Quando sua edição sai?</h2>
+<p class="text-secondary">
+    O ciclo começa neste horário (fuso de Brasília) e o PDF fica pronto alguns minutos depois.
+</p>
+<div class="alert alert-info small">
+    A geração automática da edição ainda não está ligada: o redator entra no marco M4 e o PDF com o
+    agendador diário no M5. Por enquanto o horário fica salvo, e a pauta do dia pode ser conferida
+    com <code>jornal pauta</code>.
+</div>
+<div class="col-md-3">
+    <input class="form-control" type="time" name="Horario" value="@Model.Estado.Horario.ToString("HH\\:mm")" required />
+</div>
+
+<h3 class="h6 mt-4">Resumo</h3>
+<ul class="small">
+    <li>Apelido: @Model.Estado.Apelido</li>
+    <li>Categorias: @string.Join(", ", Model.Estado.Categorias.Select(c => Model.NomeDaCategoria(c.CategoriaId)))</li>
+    <li>Temas: @(Model.Estado.Temas.Count == 0 ? "nenhum" : string.Join(", ", Model.Estado.Temas.Select(t => t.Texto)))</li>
+    <li>Auxiliares aceitos: @Model.Estado.Sugestoes.Count(s => s.Resposta == RespostaSugestao.Aceito)</li>
+</ul>

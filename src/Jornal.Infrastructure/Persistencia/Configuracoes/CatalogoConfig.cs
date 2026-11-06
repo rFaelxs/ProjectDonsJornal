@@ -54,7 +54,6 @@ public class FeedConfig : IEntityTypeConfiguration<Feed>
         b.HasIndex(f => f.Url).IsUnique();
         b.Property(f => f.ETag).HasMaxLength(200);
 
-        // A coleta sempre busca "feeds ativos", então o índice cobre o filtro real.
         b.HasIndex(f => new { f.Ativo, f.CategoriaId });
 
         b.HasOne(f => f.Categoria)

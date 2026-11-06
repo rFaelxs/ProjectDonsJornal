@@ -20,8 +20,6 @@ public class EdicaoConfig : IEntityTypeConfiguration<Edicao>
         b.Property(e => e.PromptVersao).HasMaxLength(60);
         b.Property(e => e.ModeloChat).HasMaxLength(120);
 
-        // CA-07.4: o agendador não gera duas edições no mesmo dia para o mesmo usuário,
-        // mesmo reiniciando o serviço. A garantia é do banco, não do código.
         b.HasIndex(e => new { e.UsuarioId, e.DataRef }).IsUnique();
         b.HasIndex(e => new { e.UsuarioId, e.Numero }).IsUnique();
 
@@ -40,7 +38,6 @@ public class MateriaConfig : IEntityTypeConfiguration<Materia>
         b.Property(m => m.Secao).HasMaxLength(120).IsRequired();
         b.Property(m => m.Tipo).HasConversion<EnumSnakeCaseConverter<TipoMateria>>().HasMaxLength(20);
 
-        // Limites da validação local da spec 06.
         b.Property(m => m.Titulo).HasMaxLength(70).IsRequired();
         b.Property(m => m.LinhaFina).HasMaxLength(140);
         b.Property(m => m.Texto).HasMaxLength(450);
@@ -69,8 +66,6 @@ public class MateriaFonteConfig : IEntityTypeConfiguration<MateriaFonte>
 {
     public void Configure(EntityTypeBuilder<MateriaFonte> b)
     {
-        // Um item pode entrar duas vezes na mesma matéria com papéis diferentes
-        // (base hoje, relacionado no histórico), por isso o papel faz parte da chave.
         b.HasKey(f => new { f.MateriaId, f.ItemId, f.Papel });
 
         b.Property(f => f.Papel).HasConversion<EnumSnakeCaseConverter<PapelFonte>>().HasMaxLength(20);
@@ -98,7 +93,6 @@ public class AvaliacaoConfig : IEntityTypeConfiguration<Avaliacao>
         b.Property(a => a.NovoTopico).HasMaxLength(200);
         b.ToTable(t => t.HasCheckConstraint("ck_avaliacao_nota", "nota BETWEEN 1 AND 5"));
 
-        // jsonb: as chaves são nomes de seção, que variam por edição. Esquema fixo não serve.
         b.Property(a => a.SecoesAvaliadas)
             .HasColumnType("jsonb")
             .HasConversion(
@@ -110,7 +104,6 @@ public class AvaliacaoConfig : IEntityTypeConfiguration<Avaliacao>
                     d => d.Aggregate(0, (acc, kv) => acc ^ HashCode.Combine(kv.Key, kv.Value)),
                     d => new Dictionary<string, AvaliacaoSecao>(d)));
 
-        // Só existe uma avaliação por edição (spec 08).
         b.HasIndex(a => a.EdicaoId).IsUnique();
 
         b.HasOne(a => a.Edicao)

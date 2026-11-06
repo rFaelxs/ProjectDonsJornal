@@ -11,11 +11,11 @@ As especificações de implementação estão em [`docs/specs/`](docs/specs/READ
 | Camada | Escolha |
 |--------|---------|
 | Runtime | .NET 10 |
-| Web/UI | Blazor Server |
+| Web/UI | ASP.NET Core MVC |
 | Banco relacional + vetorial | PostgreSQL 17 + pgvector |
 | Acesso a dados | EF Core 10 + Npgsql + Pgvector |
 | Embeddings | Ollama `bge-m3` (1024 dims) |
-| Chat | Configurável; padrão Ollama `qwen2.5:7b-instruct` |
+| Chat | API do Groq (`llama-3.3-70b-versatile`, formato OpenAI); alternativa local: Ollama `qwen2.5:7b-instruct` |
 | PDF | QuestPDF |
 | Testes | xUnit + Testcontainers |
 
@@ -23,7 +23,8 @@ As especificações de implementação estão em [`docs/specs/`](docs/specs/READ
 
 - .NET SDK 10
 - Docker Desktop (Postgres e Ollama sobem em container)
-- ~6 GB de disco para os dois modelos do Ollama
+- Uma chave de API do Groq (gratuita em https://console.groq.com/keys) para o chat
+- ~1,5 GB de disco para o modelo de embeddings do Ollama (+5 GB se quiser o chat local)
 
 ## Subir o ambiente
 
@@ -37,8 +38,11 @@ docker compose --profile setup run --rm ollama-pull
 # 3. Schema do banco
 dotnet run --project src/Jornal.Cli -- migrar
 
-# 4. Conferir
-dotnet run --project src/Jornal.Cli -- status
+# 4. Chave do chat (fica fora do repositório; vale para o Web e o CLI)
+dotnet user-secrets set "Jornal:Ai:Chat:ApiKey" "<sua chave do Groq>" --project src/Jornal.Web
+
+# 5. Conferir (--chat faz uma chamada real ao provider)
+dotnet run --project src/Jornal.Cli -- status --chat
 ```
 
 `dotnet ef database update` também funciona, se preferir a ferramenta do EF:
@@ -70,11 +74,12 @@ desenvolvimento.
 ```
 src/Jornal.Core/             domínio, interfaces, serviços de aplicação — sem I/O
 src/Jornal.Infrastructure/   EF Core, pgvector, leitor de feeds, clientes de IA, QuestPDF
-src/Jornal.Web/              Blazor + host do agendador diário
+src/Jornal.Web/              MVC: Controllers, Views, ViewModels (+ host do agendador no M5)
 src/Jornal.Cli/              comandos: migrar, status, seed, coletar, gerar…
 prompts/                     templates de prompt versionados (RF28)
 data/catalogo.json           categorias, subtemas e feeds candidatos
 docs/specs/                  as 10 especificações
+docs/codigo.md               guia do código: o que cada parte faz e por quê
 ```
 
 Regra de dependência: `Core` não referencia nada de infraestrutura. `Infrastructure` implementa
@@ -97,7 +102,7 @@ docker exec -i jornal-postgres pg_restore -U jornal -d jornal --clean < data/dem
 | M0 | Solução, docker-compose, EF Core com migrations, testes rodando | ✅ |
 | M1 | `catalogo.json` completo, `validar-feeds`, ≥ 2 feeds ativos por categoria da demo | ✅ |
 | M2 | `coletar` + indexação + dedup, coleta diária ligada | ✅ |
-| M3 | Onboarding web, `pauta`, calibração dos limiares | |
+| M3 | Onboarding web (MVC), `pauta`, calibração dos limiares | ✅ |
 | M4 | Prompts v1, redator + verificador | |
 | M5 | PDF A4, ciclo agendado, página `/edicoes` | |
 | M6 | Feedback, interpretação, confirmação, histórico | |
@@ -105,6 +110,26 @@ docker exec -i jornal-postgres pg_restore -U jornal -d jornal --clean < data/dem
 
 O caminho crítico é o **M2 cedo**: sem dias de acervo acumulado não existe demonstração de
 conteúdos relacionados (RF21).
+
+## Perfil e pauta (M3)
+
+O onboarding fica em `http://localhost:5204/perfil/novo` (`dotnet run --project src/Jornal.Web`).
+Depois de salvar um perfil, a pauta que a edição usaria sai no terminal:
+
+```bash
+dotnet run --project src/Jornal.Cli -- pauta --apelido demo
+dotnet run --project src/Jornal.Cli -- pauta --data 2026-11-06
+dotnet run --project src/Jornal.Cli -- calibrar --tema "concurso do Banco Central"
+dotnet run --project src/Jornal.Cli -- calibrar --pares
+```
+
+A edição em si (redação, PDF e agendamento no horário do perfil) entra no M4 e no M5. Os limiares
+em uso e a justificativa de cada um estão em [`docs/calibracao.md`](docs/calibracao.md).
+
+O chat roda na API do Groq. Para usar o modelo local, troque `Jornal:Ai:Chat` no `appsettings.json`
+(`Provider` `Ollama`, `Model` `qwen2.5:7b-instruct`, `Endpoint` `http://localhost:11434`). Em
+máquina sem GPU, a primeira chamada ao modelo local pode levar vários minutos (4,7 GB); quente, a
+extração de temas leva de 30 a 60 s.
 
 ## Coleta diária (M2)
 
