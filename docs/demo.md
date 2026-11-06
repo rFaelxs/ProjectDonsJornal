@@ -1,0 +1,84 @@
+# Roteiro da demonstração (10 minutos)
+
+Passo a passo para apresentar o projeto, com os comandos prontos, o que esperar em cada passo e o
+plano B para quando algo falhar. O desenho do roteiro está na [spec 09](specs/09-mvp-e-demo.md).
+
+## Antes de começar (na véspera)
+
+| Item | Como | Conferência |
+|---|---|---|
+| Docker de pé | `docker compose up -d` | `docker ps` mostra `jornal-postgres` e `jornal-ollama` saudáveis |
+| Acervo com 7+ dias | A coleta diária registrada (`scripts/registrar-coleta-diaria.ps1`) ou `jornal coletar` todo dia | `jornal status` mostra o acervo; os relacionados (RF21) dependem dele |
+| Chave do chat | `dotnet user-secrets set "Jornal:Ai:Chat:ApiKey" "<chave>" --project src/Jornal.Web` | `jornal status --chat` responde em poucos segundos |
+| Perfil da demo pronto | Onboarding em `/perfil/novo` com as 4 categorias da demo e 2 ou 3 temas | `jornal pauta --apelido demo` mostra uma pauta com material |
+| Plano B gerado | Ver "Plano B" abaixo | Os arquivos existem em `data/demo/` |
+
+Dica de aquecimento: abra o site e rode `jornal comparar-rag --tema "vazamento de dados"` uma vez antes de
+entrar, para o Postgres e o Ollama estarem com o cache quente.
+
+## O roteiro
+
+| Tempo | Momento | O que mostrar | Comando ou tela |
+|---|---|---|---|
+| 0:00 a 1:30 | Problema | Rolagem infinita × um jornal com começo e fim | Slide |
+| 1:30 a 3:00 | Arquitetura RAG | Diagrama da [spec 00](specs/00-arquitetura.md): RSS → embeddings → pgvector → LLM restrito aos trechos | Slide |
+| 3:00 a 4:00 | Perfil | 4 categorias, temas específicos e auxiliares aceitos | `http://localhost:5204/perfil?apelido=demo` |
+| 4:00 a 5:30 | **Edição 1** | A edição pronta, com uma matéria, a fonte e um relacionado | `jornal gerar --apelido demo --sem-coleta --refazer`, depois o PDF em `/edicoes` |
+| 5:30 a 7:00 | **Com × sem RAG** | O modelo sozinho (inventa ou diz que não sabe) × o fato de ontem com fonte | `jornal comparar-rag --tema "vazamento de dados de investidores"` |
+| 7:00 a 9:00 | **Feedback → edição 2** | Avaliar com "menos futebol, mais cibersegurança", ver as mudanças propostas, confirmar, gerar a edição seguinte | `/edicoes/1/avaliar`, depois `jornal gerar --apelido demo --sem-coleta --data AAAA-MM-DD` |
+| 9:00 a 10:00 | Fechamento | Limitações (matéria descartada pelo verificador, RN01) e próximos passos | `/edicoes/2`, "ficaram de fora" |
+
+### Notas de cada momento
+
+**Edição 1.** Gere a edição na véspera e mostre o PDF pronto; ao vivo, só a edição 2 (a geração
+com o chat leva dezenas de segundos). Sem a chave, a edição sai no modo extrativo, com um aviso no
+cabeçalho: serve para o plano B, mas a demonstração do redator pede a chave.
+
+**Com × sem RAG.** Use um tema descritivo. Uma palavra solta pontua baixo no `bge-m3`: "cibersegurança"
+sozinho recupera 0 trechos, enquanto "vazamento de dados de investidores" recupera o caso do FGC com
+similaridade 0,71 (ver [calibração](calibracao.md)). A coluna da direita lista as fontes a partir do
+acervo, não do modelo.
+
+**Feedback → edição 2.** A diferença visível está na seção de Esportes: prioridade 1 abre 1 assunto
+em vez de 2 (regra em [spec 05](specs/05-recuperacao.md)). O tema novo ("cibersegurança") entra a
+partir da edição seguinte, como manda o RN10. Se o tema já existir no perfil, o sistema não o propõe
+de novo.
+
+**Fechamento.** Em `/edicoes/N`, a seção "ficaram de fora" lista o que o verificador ou o limite de
+páginas cortou e o motivo. É a prova do RN01: o sistema prefere omitir a inventar.
+
+## Plano B
+
+Gerado na véspera, nesta pasta (o git ignora `data/demo/`):
+
+| Arquivo | Para quê | Como gerar |
+|---|---|---|
+| `data/demo/edicao-1.pdf` e `edicao-2.pdf` | Mostrar as edições se a geração falhar | Copiar de `data/edicoes/demo/` depois de `jornal gerar` |
+| `data/demo/acervo.dump` | Restaurar o banco se o Postgres der problema | `docker exec jornal-postgres pg_dump -U jornal -d jornal -Fc > data/demo/acervo.dump` |
+| Vídeo de 2 a 3 minutos do passo "feedback → edição 2" | Se tudo falhar | Gravar a tela uma vez, ensaiando |
+
+Restaurar o banco:
+
+```bash
+docker exec -i jornal-postgres pg_restore -U jornal -d jornal --clean < data/demo/acervo.dump
+```
+
+### Se o chat ficar lento ou fora do ar
+
+O sistema nunca deixa de gerar a edição por causa do chat:
+
+- **Sem chave ou com o Groq fora:** a edição sai no modo extrativo e o feedback é interpretado por regras
+  locais. Tudo funciona, só sem a redação.
+- **Sem rede na apresentação:** troque `Jornal:Ai:Chat` no `appsettings.json` para o Ollama local
+  (`Provider` `Ollama`, `Model` `qwen2.5:7b-instruct`, `Endpoint` `http://localhost:11434`) e **aqueça o
+  modelo antes**: a primeira carga em CPU passa de 5 minutos.
+
+## Checklist do dia
+
+- [ ] `docker ps` com Postgres e Ollama saudáveis
+- [ ] `jornal status --chat` responde
+- [ ] `jornal pauta --apelido demo` tem material
+- [ ] Site aberto em `http://localhost:5204`, perfil `demo` carregado
+- [ ] PDFs do plano B em `data/demo/`
+- [ ] Vídeo do plano B à mão
+- [ ] Impressão em preto e branco, frente e verso, conferida (CA-07.5)

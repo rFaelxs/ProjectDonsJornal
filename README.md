@@ -80,6 +80,7 @@ prompts/                     templates de prompt versionados (RF28)
 data/catalogo.json           categorias, subtemas e feeds candidatos
 docs/specs/                  as 10 especificações
 docs/codigo.md               guia do código: o que cada parte faz e por quê
+docs/demo.md                 roteiro da demonstração e plano B
 ```
 
 Regra de dependência: `Core` não referencia nada de infraestrutura. `Infrastructure` implementa
@@ -106,7 +107,7 @@ docker exec -i jornal-postgres pg_restore -U jornal -d jornal --clean < data/dem
 | M4 | Prompts v1, redator + verificador, modo extrativo sem LLM | ◐ código e testes prontos; falta avaliar 20 matérias reais com o Groq (CA-06.6) |
 | M5 | PDF A4, ciclo agendado, página `/edicoes` | ✅ (falta o teste de impressão, CA-07.5) |
 | M6 | Feedback, interpretação, confirmação, histórico | ✅ (interpretador por regras sem LLM; com o chat, o LLM assume) |
-| M7 | Demo ensaiada, comparação com e sem RAG, plano B | |
+| M7 | Demo ensaiada, comparação com e sem RAG, plano B | ◐ roteiro em [`docs/demo.md`](docs/demo.md), `comparar-rag` e plano B prontos; falta ensaiar com o chat e gravar o vídeo |
 
 O caminho crítico é o **M2 cedo**: sem dias de acervo acumulado não existe demonstração de
 conteúdos relacionados (RF21).

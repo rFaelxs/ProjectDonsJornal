@@ -100,3 +100,19 @@ Os testes usam um gerador de embeddings fake com vetores controlados.
 - **CA-05.4** Um relacionado nunca é um item do próprio assunto nem uma duplicata dele.
 - **CA-05.5** Com 2 temas específicos com material, a principal é de tema específico mesmo que uma categoria tenha maior similaridade bruta.
 - **CA-05.6** A pauta nunca passa de 8 matérias + 2 sugestões.
+
+## Prioridade da categoria governa o espaço da seção (✅ decidido em 06/11/2026)
+
+A spec previa de 1 a 2 assuntos por categoria e a prioridade só reordenava as seções. Com todas as
+categorias em 3 e o limite de 8 matérias, "menos futebol" não mudava nada visível na edição
+seguinte, e a spec 09 exige essa diferença na demonstração. Agora a prioridade também decide o
+tamanho da seção:
+
+| Prioridade da categoria | Assuntos na seção |
+|---|---|
+| 1 ou 2 | 1 |
+| 3 (padrão) | 2, como na spec original |
+| 4 ou 5 | 3 |
+
+O limite total (`MaxMaterias = 8`) continua mandando: ao cortar, sai o menor score, mas nunca o
+último assunto de uma seção. Implementação: `MontadorDePauta.LimiteDaSecao`.

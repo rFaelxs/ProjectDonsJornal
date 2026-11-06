@@ -203,6 +203,24 @@ public class MontadorDePautaTests
         secoes.Should().Equal("Esportes", "Tecnologia e IA", "Tecnologia e IA");
     }
 
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(2, 1)]
+    [InlineData(3, 2)]
+    [InlineData(4, 3)]
+    [InlineData(5, 3)]
+    public void Prioridade_da_categoria_governa_o_espaco_da_secao_nao_so_a_ordem(int prioridade, int esperado)
+    {
+        var cat = Categoria(CatEsp, "Esportes", prioridade);
+
+        var pauta = Montar(new BuscaPorTema(cat,
+            [Trecho(1, 0.80, categoria: CatEsp), Trecho(2, 0.79, categoria: CatEsp),
+             Trecho(3, 0.78, categoria: CatEsp), Trecho(4, 0.77, categoria: CatEsp)]));
+
+        pauta.Assuntos.Count(a => a.CategoriaId == CatEsp).Should().Be(esperado);
+        MontadorDePauta.LimiteDaSecao(prioridade, Parametros.MaxAssuntosPorCategoria).Should().Be(esperado);
+    }
+
     [Fact]
     public void CA_05_6_pauta_nunca_passa_de_8_materias_mais_2_sugestoes()
     {

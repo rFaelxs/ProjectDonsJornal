@@ -76,6 +76,7 @@ Regra de dependência: `Core` não referencia ninguém; `Infrastructure` referen
 |---|---|
 | `PautaDaEdicao`, `Assunto`, `TrechoRecuperado` | Saída da recuperação. `Assunto.Centroide` é o vetor de consulta dos relacionados; `DeTemaEspecifico` diz quem tem direito a eles. |
 | `ParametrosDaPauta.LimiarPara` | Limiar por origem do tema: categoria e tema geral usam `LimiarSimilaridadeCategoria` (0,45), porque a busca já filtra pelos feeds da categoria; específico e auxiliar usam `LimiarSimilaridade` (0,50). |
+| `MontadorDePauta.LimiteDaSecao` | A prioridade da categoria governa o espaço da seção (1 ou 2 → 1 assunto, 3 → 2, 4 ou 5 → 3), não só a ordem. Sem isso, "menos futebol" não mudaria nada visível na edição seguinte. |
 | `MontadorDePauta.Montar` | Passos 1 a 3, puro: limiar, agrupamento e seleção. Recebe o que a busca vetorial devolveu e não toca em banco nem LLM, por isso todos os CA-05 de seleção são testes unitários. |
 | — passo 1 | Um tema pode ter várias buscas (uma por subtema); os candidatos são juntados por tema antes do limiar. Tema sem trecho na janela e tema com trechos abaixo do limiar têm motivos diferentes (`sem_trechos_na_janela`, `abaixo_do_limiar`), o que ajuda a calibrar. |
 | — passo 2 | Agrupamento guloso único para todos os temas, para o mesmo fato não sair em duas seções. O mesmo trecho achado por dois temas vira uma entrada só. O assunto pertence ao tema de maior prioridade × similaridade, e fica 1 trecho por fonte, no máximo 4 fontes. |
@@ -199,6 +200,7 @@ Regra de dependência: `Core` não referencia ninguém; `Infrastructure` referen
 | `pauta` | `ComandoPauta` | Imprime a pauta exatamente como o redator vai recebê-la. `--data` sem hora usa o horário do ciclo daquele dia. |
 | `calibrar` | `ComandoCalibrar` | `--tema`: os N trechos mais próximos, com a linha do limiar atual. `--pares`: pares de fontes diferentes por faixa de similaridade, para fechar `LimiarMesmoFato`. |
 | `regerar-temas` | `Program.cs` | Regera o embedding dos temas dos perfis. |
+| `comparar-rag` | `ComandoCompararRag` | A mesma pergunta ao mesmo chat sem contexto e com os trechos do acervo, lado a lado (`LadoALado`). As fontes da coluna da direita vêm do acervo (RF31). Sem chave, mostra os trechos recuperados e para. Use tema descritivo: uma palavra solta pontua baixo. |
 | `exportar-teste`, `excluir-usuario` | `ComandoDadosDoTeste` | Exporta os CSVs anonimizados para `data/demo/exportacao` (ou `--saida`). Excluir é irreversível e só roda com `--confirmar`. |
 | `gerar` | `ComandoGerar` | Roda o ciclo na hora. `--sem-coleta` usa o acervo atual, `--refazer` gera de novo a edição do dia mantendo o número, `--data` gera a edição de outro dia no horário do perfil (a "edição seguinte" da demo). |
 

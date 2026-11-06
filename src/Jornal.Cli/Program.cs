@@ -55,7 +55,7 @@ try
         "calibrar" => await ComandoCalibrar.ExecutarAsync(app.Services, argumentos, ct),
         "regerar-temas" => await RegerarTemasAsync(app.Services, ct),
         "gerar" => await ComandoGerar.ExecutarAsync(app.Services, argumentos, ct),
-        "comparar-rag" => NaoImplementado("comparar-rag", "M7", "spec 09"),
+        "comparar-rag" => await ComandoCompararRag.ExecutarAsync(app.Services, argumentos, ct),
         "exportar-teste" => await ComandoDadosDoTeste.ExportarAsync(app.Services, argumentos, ct),
         "excluir-usuario" => await ComandoDadosDoTeste.ExcluirAsync(app.Services, argumentos, ct),
 
@@ -116,8 +116,8 @@ static int Ajuda()
           exportar-teste [--saida pasta]      CSVs anonimizados (edições, seções, auxiliares, ajustes)
           excluir-usuario <apelido> --confirmar   apaga perfil, avaliações, edições e PDFs
 
-        Próximos marcos:
-          comparar-rag --tema "..."           com e sem RAG, lado a lado           (M7)
+        Demonstração (M7):
+          comparar-rag --tema "..." [--horas 24]   o modelo sozinho × com os trechos do acervo, lado a lado
         """);
     return 0;
 }

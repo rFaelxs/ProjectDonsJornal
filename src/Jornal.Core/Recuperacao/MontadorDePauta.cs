@@ -296,9 +296,10 @@ public static class MontadorDePauta
         foreach (var categoriaId in categorias)
         {
             var jaTem = principal.Tema.Origem != OrigemTema.Especifico && principal.Assunto.CategoriaId == categoriaId ? 1 : 0;
+            var limite = LimiteDaSecao(PrioridadeDaCategoria(temas, categoriaId), p.MaxAssuntosPorCategoria);
             selecionados.AddRange(ordenados
                 .Where(a => a != principal && DaSecao(a, categoriaId))
-                .Take(p.MaxAssuntosPorCategoria - jaTem));
+                .Take(Math.Max(0, limite - jaTem)));
         }
 
         while (selecionados.Count > p.MaxMaterias)
@@ -341,6 +342,22 @@ public static class MontadorDePauta
         a.Tema.Origem is OrigemTema.Categoria or OrigemTema.Geral && a.Assunto.CategoriaId == categoriaId;
 
     /// <summary>As categorias do perfil, da maior para a menor prioridade.</summary>
+    private static int PrioridadeDaCategoria(List<TemaDaPauta> temas, Guid categoriaId) =>
+        temas.Where(t => t.Origem == OrigemTema.Categoria && t.CategoriaId == categoriaId)
+            .Select(t => t.Prioridade).DefaultIfEmpty(3).Max();
+
+    /// <summary>
+    /// Quantos assuntos a seção pode ter. A prioridade da categoria governa o espaço, não só a
+    /// ordem: 1 ou 2 abre só 1 assunto, 3 abre o padrão (<paramref name="padrao"/>, 2) e 4 ou 5
+    /// abrem mais um. Sem isso, "menos futebol" não mudaria nada visível na edição seguinte.
+    /// </summary>
+    public static int LimiteDaSecao(int prioridade, int padrao) => prioridade switch
+    {
+        <= 2 => Math.Max(1, padrao - 1),
+        3 => padrao,
+        _ => padrao + 1
+    };
+
     private static List<Guid> OrdemDasSecoes(List<TemaDaPauta> temas) =>
         temas
             .Where(t => t.Origem == OrigemTema.Categoria && t.CategoriaId is not null)
