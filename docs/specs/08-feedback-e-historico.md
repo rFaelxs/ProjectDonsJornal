@@ -82,3 +82,20 @@ Tudo já fica nas tabelas da spec 01. O que é exigido especificamente:
 - **CA-08.3** Um ajuste confirmado depois do início da geração da edição N+1 só aparece na edição N+2.
 - **CA-08.4** Uma proposta de `trocar_categoria` que deixaria 3 ou 5 categorias é descartada.
 - **CA-08.5** O CSV exportado não contém e-mail nem telefone presentes num comentário de teste.
+
+## Situação da implementação (06/11/2026)
+
+- Telas `/edicoes/{n}/avaliar`, `/edicoes/{n}/ajustes` (confirmação) e `/historico`; comandos
+  `exportar-teste` e `excluir-usuario <apelido> --confirmar`. CA-08.1 a CA-08.5 têm teste
+  automatizado, contra o Postgres real.
+- **Interpretador com plano de reserva**: com o chat configurado, o LLM interpreta com
+  `prompts/interpretar-feedback.v1.md`; sem chat, ou se ele falhar, `InterpretadorPorRegras` entende
+  os pedidos comuns ("menos futebol", "mais cibersegurança", "pode tirar o .NET", "economia está
+  muito rasa", "troca esportes por ciência"). Os dois passam pela mesma validação local e pela
+  mesma confirmação. A tela avisa quando foi por regras.
+- **Profundidade por categoria**: `perfil_categoria.profundidade` foi acrescentada porque o exemplo
+  "economia está muito raso" é um `mudar_profundidade` de categoria, e a seção precisa de onde ler.
+- **Decisão**: "mais X" onde X é uma categoria ou um tema que já existe vira aumento de prioridade
+  (+2 para categoria, +1 para tema); onde X é um subtema ou algo novo vira `adicionar_tema`.
+- A avaliação só pode ser refeita enquanto a próxima edição não foi gerada e nenhum ajuste dela
+  foi confirmado.

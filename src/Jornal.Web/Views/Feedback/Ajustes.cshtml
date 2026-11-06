@@ -1,0 +1,66 @@
+@model AjustesViewModel
+@using Jornal.Core.Feedback
+@{
+    var a = Model.Avaliacao;
+    ViewData["Title"] = "Mudanças propostas";
+    var propostos = a.Ajustes.Where(x => x.Status == StatusAjuste.Proposto).ToList();
+    var decididos = a.Ajustes.Where(x => x.Status != StatusAjuste.Proposto).ToList();
+}
+
+<h1 class="titulo">Obrigado pela avaliação da edição nº @a.NumeroDaEdicao</h1>
+<p class="text-secondary">Nota @a.Nota/5.
+    @if (a.Editavel)
+    {
+        <a asp-action="Avaliar" asp-route-numero="@a.NumeroDaEdicao">Editar avaliação</a>
+    }
+</p>
+
+@if (propostos.Count > 0)
+{
+    <h2 class="h5">Com base no que você disse, propomos estas mudanças</h2>
+    <p class="text-secondary small">
+        Nada muda no seu perfil sem a sua confirmação, e o que for confirmado vale a partir da próxima edição.
+        @if (a.InterpretadoPorRegras)
+        {
+            <span>(Interpretado por regras locais, sem o modelo de linguagem.)</span>
+        }
+    </p>
+
+    <form method="post" asp-action="Confirmar" asp-route-numero="@a.NumeroDaEdicao" class="col-lg-8">
+        <ul class="list-group mb-3">
+            @foreach (var x in propostos)
+            {
+                <li class="list-group-item">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="confirmados" value="@x.Id" id="aj-@x.Id" checked />
+                        <label class="form-check-label" for="aj-@x.Id">
+                            <strong>@x.Descricao</strong>
+                            @if (!string.IsNullOrWhiteSpace(x.Justificativa))
+                            {
+                                <div class="small text-secondary fst-italic">@x.Justificativa</div>
+                            }
+                        </label>
+                    </div>
+                </li>
+            }
+        </ul>
+        <button class="btn btn-primary" type="submit" name="acao" value="confirmar">Confirmar selecionados</button>
+        <button class="btn btn-outline-secondary" type="submit" name="acao" value="descartar">Descartar todos</button>
+    </form>
+}
+else if (decididos.Count == 0)
+{
+    <p>Não encontramos nenhuma mudança a propor a partir do que você escreveu. Seu perfil continua o mesmo.</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Voltar ao início</a>
+}
+
+@if (decididos.Count > 0)
+{
+    <h2 class="h6 mt-4">Já decididas</h2>
+    <ul class="small">
+        @foreach (var x in decididos)
+        {
+            <li>@x.Descricao <span class="text-secondary">— @(x.Status == StatusAjuste.Confirmado ? $"confirmado (perfil v{x.AplicadoNaVersao})" : "rejeitado")</span></li>
+        }
+    </ul>
+}

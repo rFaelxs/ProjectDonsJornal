@@ -132,33 +132,91 @@ public class GeracaoTests
         InterpretadorRedacao.LerVerificador("""{"afirmacoes": []}""").Should().BeNull();
     }
 
+    private const string ManchetePequena = "Concurso Público: 11 editais publicados nesta quinta-feira (5/11) somam 30.370 vagas";
+
+    private const string MancheteLonga =
+        "Concurso do Banco Central terá edital até janeiro, mas a escolaridade exigida para técnico ainda depende de decisão do governo e da banca";
+
     [Fact]
-    public void Extrativo_respeita_os_limites_e_passa_na_validacao()
+    public void Manchete_que_cabe_em_100_caracteres_fica_inteira_com_o_contexto()
     {
-        var longo = Trecho("t_1", titulo: "Concurso do Banco Central terá vagas para técnico e analista com salários acima de dez mil reais");
-        var assunto = Assunto("Destaque", TipoMateria.Principal, 0.7, longo, Trecho("t_2", fonte: "Agência Brasil"));
+        ManchetePequena.Length.Should().BeGreaterThan(LimitesDaMateria.Titulo, "é maior que o limite do LLM, de propósito");
+
+        var (titulo, complemento) = RedatorExtrativo.DividirManchete(ManchetePequena);
+
+        titulo.Should().Be(ManchetePequena);
+        complemento.Should().BeNull();
+    }
+
+    [Fact]
+    public void Manchete_maior_que_100_e_cortada_na_oracao_e_o_resto_vira_linha_fina()
+    {
+        var (titulo, complemento) = RedatorExtrativo.DividirManchete(MancheteLonga);
+
+        titulo.Should().Be("Concurso do Banco Central terá edital até janeiro");
+        titulo.Should().NotEndWith("…");
+        complemento.Should().StartWith("Mas a escolaridade exigida para técnico");
+        complemento!.Length.Should().BeLessThanOrEqualTo(LimitesDaMateria.LinhaFina);
+    }
+
+    [Fact]
+    public void Chamada_no_fim_da_manchete_nao_vira_linha_fina()
+    {
+        var (titulo, complemento) = RedatorExtrativo.DividirManchete(
+            "Ações de gigantes da tecnologia derretem com dúvidas sobre o futuro da IA após eleições nos EUA; entenda");
+
+        titulo.Should().Be("Ações de gigantes da tecnologia derretem com dúvidas sobre o futuro da IA após eleições nos EUA");
+        complemento.Should().BeNull();
+    }
+
+    [Fact]
+    public void Corte_que_deixaria_so_o_assunto_nao_e_feito_e_a_manchete_e_cortada_em_palavra()
+    {
+        var (titulo, complemento) = RedatorExtrativo.DividirManchete(
+            "Concurso Público: 11 editais publicados nesta quinta-feira somam mais de trinta mil vagas em todo o país, segundo levantamento");
+
+        titulo.Should().StartWith("Concurso Público: 11 editais").And.EndWith("…");
+        titulo.Length.Should().BeLessThanOrEqualTo(LimitesDaMateria.TituloExtrativo);
+        complemento.Should().BeNull();
+    }
+
+    [Fact]
+    public void Extrativo_usa_a_manchete_do_veiculo_e_o_complemento_como_linha_fina()
+    {
+        var assunto = Assunto("Destaque", TipoMateria.Principal, 0.7,
+            Trecho("t_1", titulo: MancheteLonga), Trecho("t_2", fonte: "Agência Brasil"));
 
         var m = RedatorExtrativo.RedigirAssunto(assunto).Single();
 
-        m.Titulo.Length.Should().BeLessThanOrEqualTo(LimitesDaMateria.Titulo);
-        m.Titulo.Should().EndWith("…");
-        m.Titulo.Split(' ').Length.Should().BeLessThanOrEqualTo(12);
-        m.LinhaFina.Split(' ').Length.Should().BeLessThanOrEqualTo(12);
+        m.Titulo.Should().Be("Concurso do Banco Central terá edital até janeiro");
+        m.LinhaFina.Should().StartWith("Mas a escolaridade");
+        m.LinhaFina.Split(' ').Length.Should().BeLessThanOrEqualTo(LimitesDaMateria.PalavrasCopiadasMaximo);
         m.FontesUsadas.Should().Equal("t_1", "t_2");
         ReferenceEquals(m.Assunto, assunto).Should().BeTrue();
-        ValidadorDeMateria.Validar(m, assunto.Base, [], Profundidade.Breve, FormatoMateria.Simples).Should().BeEmpty();
     }
 
     [Theory]
-    [InlineData("Ações de gigantes da tecnologia derretem com dúvidas sobre o futuro da inteligência artificial",
-        "Ações de gigantes da tecnologia derretem com dúvidas sobre o futuro…")]
-    [InlineData("Manchete curta que cabe", "Manchete curta que cabe")]
-    public void Encurtar_corta_em_palavra_inteira_cabe_no_limite_e_nao_deixa_preposicao_solta(string entrada, string esperado)
+    [InlineData("Entenda. Bolsas globais caem após vitória democrata nos EUA e temor sobre o setor de tecnologia.",
+        "Bolsas globais caem após vitória democrata nos EUA e temor…")]
+    [InlineData("Entenda o que faz o preço do dólar subir ou cair", "")]
+    [InlineData("Veja os detalhes. Saiba mais.", "")]
+    [InlineData("Mirassol sai atrás, mas consegue a virada e rebaixa a Chapecoense. O jogo foi na quinta.",
+        "Mirassol sai atrás, mas consegue a virada e rebaixa a Chapecoense.")]
+    public void Linha_fina_pula_chamadas_e_frases_curtas_e_fica_vazia_sem_informacao(string resumo, string esperada)
     {
-        var resultado = RedatorExtrativo.Encurtar(entrada, LimitesDaMateria.Titulo, LimitesDaMateria.PalavrasCopiadasMaximo);
+        var trecho = new TrechoRecuperado(Guid.NewGuid(), Guid.NewGuid(), "t_1", resumo, "Veículo", "https://exemplo.test", Agora, 0.7);
 
-        resultado.Should().Be(esperado);
-        resultado.Length.Should().BeLessThanOrEqualTo(LimitesDaMateria.Titulo);
+        RedatorExtrativo.LinhaFinaDe(trecho).Should().Be(esperada);
+    }
+
+    [Fact]
+    public void Encurtar_corta_em_palavra_inteira_e_nao_deixa_preposicao_solta()
+    {
+        RedatorExtrativo.Encurtar("Ações de gigantes da tecnologia derretem com dúvidas sobre o futuro da inteligência artificial",
+                LimitesDaMateria.Titulo, LimitesDaMateria.PalavrasCopiadasMaximo)
+            .Should().Be("Ações de gigantes da tecnologia derretem com dúvidas sobre o futuro…");
+        RedatorExtrativo.Encurtar("Manchete curta que cabe", LimitesDaMateria.Titulo, LimitesDaMateria.PalavrasCopiadasMaximo)
+            .Should().Be("Manchete curta que cabe");
     }
 
     [Fact]

@@ -21,7 +21,8 @@ public class Recuperador(
     /// <summary>Candidatos históricos por assunto antes do filtro de RN04.</summary>
     private const int CandidatosRelacionados = 20;
 
-    public async Task<PautaDaEdicao> MontarPautaAsync(Perfil perfil, DateTimeOffset agora, CancellationToken ct)
+    public async Task<PautaDaEdicao> MontarPautaAsync(
+        Perfil perfil, DateTimeOffset agora, CancellationToken ct, int? numeroDaEdicao = null)
     {
         var o = options.Value;
 
@@ -30,7 +31,7 @@ public class Recuperador(
             .Include(p => p.Temas).ThenInclude(t => t.Categoria)
             .FirstAsync(p => p.Id == perfil.Id, ct);
 
-        var proximaEdicao = (await db.Edicoes
+        var proximaEdicao = numeroDaEdicao ?? (await db.Edicoes
             .Where(e => e.UsuarioId == completo.UsuarioId)
             .MaxAsync(e => (int?)e.Numero, ct) ?? 0) + 1;
 
@@ -75,7 +76,7 @@ public class Recuperador(
         {
             var categoria = pc.Categoria!;
             var tema = new TemaDaPauta(OrigemTema.Categoria, categoria.Nome, null, categoria.Id,
-                categoria.Nome, pc.Prioridade, Profundidade.Normal);
+                categoria.Nome, pc.Prioridade, pc.Profundidade);
 
             var subtemas = categoria.Subtemas
                 .Where(s => pc.SubtemasIds.Contains(s.Id) && s.Embedding is not null)

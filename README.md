@@ -105,7 +105,7 @@ docker exec -i jornal-postgres pg_restore -U jornal -d jornal --clean < data/dem
 | M3 | Onboarding web (MVC), `pauta`, calibração dos limiares | ✅ |
 | M4 | Prompts v1, redator + verificador, modo extrativo sem LLM | ◐ código e testes prontos; falta avaliar 20 matérias reais com o Groq (CA-06.6) |
 | M5 | PDF A4, ciclo agendado, página `/edicoes` | ✅ (falta o teste de impressão, CA-07.5) |
-| M6 | Feedback, interpretação, confirmação, histórico | |
+| M6 | Feedback, interpretação, confirmação, histórico | ✅ (interpretador por regras sem LLM; com o chat, o LLM assume) |
 | M7 | Demo ensaiada, comparação com e sem RAG, plano B | |
 
 O caminho crítico é o **M2 cedo**: sem dias de acervo acumulado não existe demonstração de

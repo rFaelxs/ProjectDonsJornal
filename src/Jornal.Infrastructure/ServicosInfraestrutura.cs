@@ -13,6 +13,8 @@ using Jornal.Infrastructure.Geracao;
 using Jornal.Infrastructure.Pdf;
 using Jornal.Infrastructure.Entrega;
 using Jornal.Infrastructure.Ciclo;
+using Jornal.Infrastructure.Feedback;
+using Jornal.Core.Feedback;
 using Jornal.Core.Geracao;
 using Jornal.Core.Ciclo;
 using Jornal.Core.Perfis;
@@ -70,6 +72,9 @@ public static class ServicosInfraestrutura
         services.AddScoped<IEntregaEdicao, EntregaEmPasta>();
         services.AddScoped<IEdicoesService, EdicoesService>();
         services.AddScoped<ICicloDiario, CicloDiarioService>();
+        services.AddScoped<IInterpretadorFeedback, InterpretadorFeedback>();
+        services.AddScoped<IFeedbackService, FeedbackService>();
+        services.AddScoped<IDadosDoTeste, DadosDoTeste>();
 
         return services;
     }

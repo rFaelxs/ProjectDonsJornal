@@ -16,6 +16,7 @@ builder.Services.AddOptions<JornalOptions>()
 builder.Services.AddJornalInfrastructure(builder.Configuration);
 builder.Services.AddDataProtection();
 builder.Services.AddSingleton<ProtetorDeEstado>();
+builder.Services.AddScoped<PerfilDoNavegador>();
 
 if (builder.Configuration.GetValue("Jornal:Agendador:Ativo", true))
     builder.Services.AddHostedService<AgendadorEdicaoService>();

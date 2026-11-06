@@ -78,7 +78,9 @@ public class CicloDiarioService(
             }
 
             await Etapa(ciclo, EtapaCiclo.Recuperacao, ct);
-            var pauta = await recuperador.MontarPautaAsync(perfil, referencia, ct);
+            var numeroDaEdicao = edicao?.Numero
+                                 ?? (await db.Edicoes.Where(e => e.UsuarioId == perfil.UsuarioId).MaxAsync(e => (int?)e.Numero, ct) ?? 0) + 1;
+            var pauta = await recuperador.MontarPautaAsync(perfil, referencia, ct, numeroDaEdicao);
             if (pauta.Assuntos.Count == 0) throw new FalhaDoCiclo(SemMaterial);
 
             await Etapa(ciclo, EtapaCiclo.Geracao, ct);

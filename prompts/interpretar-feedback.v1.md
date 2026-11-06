@@ -21,11 +21,12 @@ Regras:
    devolva lista vazia.
 3. A nota em estrelas sozinha não gera ajuste. Seções com 👎 são sinal, não ordem.
 4. Use apenas os IDs e slugs fornecidos.
-5. Responda apenas o JSON no formato pedido.
+5. Responda apenas o JSON, neste formato (lista vazia se não houver ajuste):
+{"ajustes": [{"tipo": "mudar_prioridade", "payload": {"alvo": "categoria", "id": "<id>", "de": 3, "para": 1}, "justificativa": "\"menos futebol\""}]}
 
 ## Usuário
 PERFIL ATUAL:
-{{#categorias}}- categoria {{slug}} ({{id}}) · prioridade {{prioridade}}
+{{#categorias}}- categoria {{slug}} ({{id}}) · prioridade {{prioridade}} · profundidade {{profundidade}}
 {{/categorias}}
 {{#temas}}- tema {{tipo}} "{{texto}}" ({{id}}) · prioridade {{prioridade}} · profundidade {{profundidade}}
 {{/temas}}

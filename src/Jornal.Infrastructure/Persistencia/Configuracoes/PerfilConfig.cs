@@ -40,6 +40,7 @@ public class PerfilCategoriaConfig : IEntityTypeConfiguration<PerfilCategoria>
         b.HasKey(pc => new { pc.PerfilId, pc.CategoriaId });
 
         b.Property(pc => pc.SubtemasIds).HasColumnType("uuid[]");
+        b.Property(pc => pc.Profundidade).HasConversion<EnumSnakeCaseConverter<Profundidade>>().HasMaxLength(20);
 
         b.ToTable(t => t.HasCheckConstraint("ck_perfil_categoria_prioridade", "prioridade BETWEEN 1 AND 5"));
 

@@ -90,10 +90,23 @@ Regra de dependência: `Core` não referencia ninguém; `Infrastructure` referen
 |---|---|
 | `ValidadorDeMateria.Validar` | Validação local, sem LLM: fontes citadas existem e incluem pelo menos um trecho da base (CA-06.1), limites de tamanho (título 70, linha fina 140, texto 150 a 450, texto opcional no formato breve), exatamente um " + " na manchete dupla, e nenhuma sequência de 13 palavras igual a um trecho (RN02). A cópia é conferida campo a campo. Os problemas saem em português porque voltam para o redator. |
 | `InterpretadorRedacao` | Lê o JSON do redator e do verificador. Verificador que diz "aprovada" mas lista afirmação não sustentada conta como reprovado (RN01). |
-| `RedatorExtrativo` | O modo sem LLM: manchete e primeira frase do resumo do veículo, cortadas em 12 palavras, sem texto corrido. Seguro por construção para o RN01 e o RN02, por isso não passa pelo verificador. Manchete dupla vira duas matérias. `Encurtar` corta em palavra inteira, reserva espaço para as reticências e não deixa preposição solta no fim. |
+| `RedatorExtrativo` | O modo sem LLM, sem texto corrido e sem passar pelo verificador, porque nada é reescrito (RN01). **Título** = a manchete inteira do veículo, até `TituloExtrativo` (100 caracteres): a mediana das manchetes reais é 75, e cortar em 70 perdia o fato principal. Acima de 100, `DividirManchete` corta na última fronteira de oração (`;` `:` `,` travessão) com pelo menos 30 caracteres, e o resto da manchete vira a **linha fina**, então nada do que o veículo disse se perde; sem fronteira boa, corta em palavra com reticências. **Linha fina** sem manchete cortada = a primeira frase do resumo com informação: pula frases de menos de 4 palavras e chamadas ("Entenda", "Veja", "Saiba"…), corta em 12 palavras, e fica **vazia** se não houver nada útil, porque enchimento atrapalha mais que ajuda. Manchete dupla vira duas matérias. `Encurtar` corta em palavra inteira e não deixa preposição solta no fim. |
 | `MontadorDeEdicao.Preencher` | Transforma o rascunho em matérias na ordem da pauta, liga as fontes pelo `item_id` (base e relacionados), grava as descartadas com `verificada = false` e o motivo, e promove o maior score aprovado se a principal caiu. Toda matéria publicada tem pelo menos uma fonte base (CA-06.4). |
 | `EdicaoImpressa` | O que o renderizador recebe: só as matérias publicadas, com veículo e data das fontes já resolvidos. Separado da entidade para o PDF não depender do EF e para o corte por espaço trabalhar em memória. |
 | `RegrasDoAgendador.PrecisaGerar` | Gera quando o horário do perfil já passou hoje e ainda não há edição de hoje. Dias anteriores nunca, porque a pergunta é sempre sobre hoje. |
+
+### Feedback (spec 08)
+
+| Tipo | Função e decisões |
+|---|---|
+| `ContextoDeFeedback` | Tudo que interpretar e validar precisa, sem banco: nota, comentário, novo tópico, seções avaliadas, o perfil atual (categorias, subtemas, temas) e o catálogo com a disponibilidade de cada categoria (RN08). |
+| `PayloadDeAjuste` | O `payload` de um ajuste como JSON de campos soltos, porque o formato varia por tipo e o LLM manda número ou texto no mesmo campo. Guarda a `descricao` em linguagem natural, então o histórico continua legível mesmo depois que o tema some. |
+| `AlvosDoFeedback.Resolver` | De que o leitor está falando ("futebol", "o .NET"): compara por **palavras inteiras**, sem acento nem pontuação, com temas, categorias, subtemas e catálogo, nessa ordem. "net" não casa com "internet". |
+| `InterpretadorPorRegras` | O plano de reserva sem LLM. Entende "menos X", "mais X", "pode tirar X", "X está muito raso", "aprofundar X", "resumir X" e "troca X por Y". Passo de prioridade 2 para categoria (uma seção inteira) e 1 para tema. "Mais X" onde X é um subtema vira `adicionar_tema`; onde X é uma categoria ou tema já existente vira aumento de prioridade. O ponto só separa pedidos quando vem seguido de espaço, para ".NET" não virar dois. |
+| `ValidadorDeAjustes` | IDs existentes; prioridade em passos de 1 ou 2 entre 1 e 5 (o "de" vira o valor real do perfil, o "para" é cortado no passo máximo); mudança que não muda é descartada; `trocar_categoria` só se a que sai está no perfil e a que entra não está e tem fontes (senão sobrariam 5 ou 3, CA-08.4). Categoria fora das 4 num tema novo vira "sem categoria". |
+| `PipelineDeAjustes.Finalizar` | O que todo interpretador faz depois de propor: valida, tira repetição, escreve a descrição ("Diminuir a prioridade de Esportes (3 → 1)") e garante que o novo tópico sempre vira `adicionar_tema` (RF38), a não ser que o tema já exista. |
+| `AplicadorDeAjustes.Aplicar` | Aplica os confirmados, puro. A versão do perfil sobe **uma vez** por lote e só se algo foi aplicado; cada ajuste recebe `AplicadoNaVersao`. Tema novo vale a partir da próxima edição que ainda não começou (RN10, CA-08.3) e volta sem embedding para o serviço gerar. Remover desativa, não apaga. Trocar categoria mantém 4: temas específicos da que saiu ficam sem categoria e os gerais dela deixam de valer. |
+| `AnonimizadorDeTexto` | Remove e-mails, CPFs e telefones por expressão regular antes da exportação (RNF06). Não pretende achar tudo, só o que a spec pede. |
 
 ## Jornal.Infrastructure
 
@@ -159,6 +172,16 @@ Regra de dependência: `Core` não referencia ninguém; `Infrastructure` referen
 | `AgendadorEdicaoService` | `BackgroundService` hospedado no Web; confere os perfis a cada `Agendador:IntervaloSegundos` e roda um ciclo por vez. |
 | `EdicoesService` | Consultas da página `/edicoes` e do aviso do RN09. A ordenação vem antes da projeção para o record, porque o EF não traduz `OrderBy` sobre record já projetado. |
 
+### Feedback
+
+| Tipo | Função e decisões |
+|---|---|
+| `InterpretadorFeedback` | `Prompts:InterpretarFeedback` com temperatura 0 e JSON; até 2 tentativas. Sem chat, sem nada a interpretar (nota sozinha não gera ajuste) ou com falha do provider, cai em `InterpretadorPorRegras`. Nos dois caminhos o resultado passa pelo mesmo `PipelineDeAjustes`. Tipo de ajuste fora do conjunto fechado é ignorado. |
+| `FeedbackService.AvaliarAsync` | Uma avaliação por edição, editável até a próxima edição ser gerada **e** enquanto nenhum ajuste dela foi confirmado. Refazer troca só os ajustes ainda não decididos. Seções que não existem na edição são ignoradas. |
+| `FeedbackService.ConfirmarAsync` | O único ponto que muda o perfil. Os marcados são aplicados, os demais viram `rejeitado`; sem nenhum marcado, a versão não muda (CA-08.2). Os temas novos ganham embedding antes de gravar. A próxima edição é sempre `máximo + 1`, então um ajuste confirmado depois de a edição N+1 existir só vale na N+2 (CA-08.3). |
+| `FeedbackService.HistoricoAsync` | Edições (com nota e versão do perfil) e ajustes decididos, em ordem de tempo. |
+| `DadosDoTeste` | CSVs `edicoes`, `secoes_avaliadas`, `auxiliares` e `ajustes`, com UTF-8 BOM para o Excel abrir os acentos e o usuário sempre pelo apelido. Comentário e justificativa passam pelo anonimizador (CA-08.5). Excluir apaga o usuário (cascata para perfil, edições, avaliações e ciclos) e a pasta dos PDFs; o acervo fica. |
+
 ### Arquivos
 
 | Tipo | Função |
@@ -176,6 +199,7 @@ Regra de dependência: `Core` não referencia ninguém; `Infrastructure` referen
 | `pauta` | `ComandoPauta` | Imprime a pauta exatamente como o redator vai recebê-la. `--data` sem hora usa o horário do ciclo daquele dia. |
 | `calibrar` | `ComandoCalibrar` | `--tema`: os N trechos mais próximos, com a linha do limiar atual. `--pares`: pares de fontes diferentes por faixa de similaridade, para fechar `LimiarMesmoFato`. |
 | `regerar-temas` | `Program.cs` | Regera o embedding dos temas dos perfis. |
+| `exportar-teste`, `excluir-usuario` | `ComandoDadosDoTeste` | Exporta os CSVs anonimizados para `data/demo/exportacao` (ou `--saida`). Excluir é irreversível e só roda com `--confirmar`. |
 | `gerar` | `ComandoGerar` | Roda o ciclo na hora. `--sem-coleta` usa o acervo atual, `--refazer` gera de novo a edição do dia mantendo o número, `--data` gera a edição de outro dia no horário do perfil (a "edição seguinte" da demo). |
 
 `Program.cs`: o content root é o diretório de trabalho (para `data/` e `prompts/` funcionarem
@@ -189,6 +213,8 @@ vez de matar o processo no meio de uma transação.
 |---|---|
 | `HomeController.Index` → `Views/Home/Index` | A edição de hoje (ou a hora em que ela sai), o aviso do RN09 com a última pronta quando a de hoje falhou, e o botão "Gerar agora". Sem perfil, o convite para o onboarding. |
 | `EdicoesController` → `Views/Edicoes/*` | `/edicoes` lista as edições; `/edicoes/{n}` mostra o jornal em HTML, com o mesmo conteúdo do PDF e a lista do que ficou de fora com o motivo; `/edicoes/{n}/pdf` baixa o arquivo; `POST /edicoes/gerar` roda o ciclo sem coleta, porque a coleta leva minutos. |
+| `FeedbackController` → `Views/Feedback/*` | `/edicoes/{n}/avaliar` (nota com estrelas, 👍😐👎 por seção, comentário e novo tópico), `/edicoes/{n}/ajustes` (cada mudança proposta em linguagem natural com checkbox marcado, "Confirmar selecionados" e "Descartar todos") e `/historico` (linha do tempo). Se o Ollama não responder ao gerar o vetor do tema novo, a tela avisa e nada é alterado. |
+| `PerfilDoNavegador` | Acha o perfil deste navegador (URL, cookie ou o primeiro cadastrado). Os controllers novos usam ele; os três mais antigos ainda repetem a mesma lógica. |
 | `PerfilController.Index` → `Views/Perfil/Index` | O perfil salvo, em leitura. |
 | `PerfilController.Novo` / `Editar` | Abrem o assistente: `Novo` no passo 1, `Editar` no passo 2 com o perfil atual. |
 | `PerfilController.Passo` → `Views/Perfil/Onboarding` + `_Passo*.cshtml` | Um POST por passo. O **passo atual vem do estado protegido, nunca do formulário**, para não dar para pular passos. "Voltar" refaz a tela anterior com o mesmo estado. |

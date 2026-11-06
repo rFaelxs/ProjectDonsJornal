@@ -56,8 +56,8 @@ try
         "regerar-temas" => await RegerarTemasAsync(app.Services, ct),
         "gerar" => await ComandoGerar.ExecutarAsync(app.Services, argumentos, ct),
         "comparar-rag" => NaoImplementado("comparar-rag", "M7", "spec 09"),
-        "exportar-teste" => NaoImplementado("exportar-teste", "M6", "spec 08"),
-        "excluir-usuario" => NaoImplementado("excluir-usuario", "M6", "spec 08"),
+        "exportar-teste" => await ComandoDadosDoTeste.ExportarAsync(app.Services, argumentos, ct),
+        "excluir-usuario" => await ComandoDadosDoTeste.ExcluirAsync(app.Services, argumentos, ct),
 
         null or "-h" or "--help" or "help" => Ajuda(),
         var desconhecido => Desconhecido(desconhecido)
@@ -112,10 +112,12 @@ static int Ajuda()
           gerar [--apelido x] [--data AAAA-MM-DD] [--sem-coleta] [--refazer]
                                               roda o ciclo e gera o PDF da edição
 
+        Teste de usuário (M6):
+          exportar-teste [--saida pasta]      CSVs anonimizados (edições, seções, auxiliares, ajustes)
+          excluir-usuario <apelido> --confirmar   apaga perfil, avaliações, edições e PDFs
+
         Próximos marcos:
           comparar-rag --tema "..."           com e sem RAG, lado a lado           (M7)
-          exportar-teste --saida dados.csv                                         (M6)
-          excluir-usuario <apelido>                                                (M6)
         """);
     return 0;
 }

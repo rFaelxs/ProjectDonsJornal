@@ -85,7 +85,7 @@ public static class MontadorDeEdicao
             TemaPerfilId = alvo.TemaPerfilId,
             CategoriaId = alvo.TemaPerfilId is null ? alvo.CategoriaId : null,
             Titulo = Limitar(string.IsNullOrWhiteSpace(r.Titulo) ? RedatorExtrativo.TituloDe(alvo.Base[0]) : r.Titulo,
-                LimitesDaMateria.Titulo)!,
+                LimitesDaMateria.TituloExtrativo)!,
             LinhaFina = Limitar(r.LinhaFina, LimitesDaMateria.LinhaFina),
             Texto = Limitar(r.Texto, LimitesDaMateria.TextoMaximo),
             Verificada = aprovada,

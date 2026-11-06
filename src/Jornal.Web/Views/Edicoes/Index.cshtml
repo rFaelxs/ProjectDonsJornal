@@ -38,6 +38,7 @@ else
                             {
                                 <a class="btn btn-sm btn-outline-primary" asp-action="Ver" asp-route-numero="@e.Numero">Ler</a>
                                 <a class="btn btn-sm btn-primary" asp-action="Pdf" asp-route-numero="@e.Numero">PDF</a>
+                                <a class="btn btn-sm btn-outline-secondary" asp-controller="Feedback" asp-action="Avaliar" asp-route-numero="@e.Numero">@(e.Nota is { } n ? $"{n}★" : "Avaliar")</a>
                             }
                         </td>
                     </tr>

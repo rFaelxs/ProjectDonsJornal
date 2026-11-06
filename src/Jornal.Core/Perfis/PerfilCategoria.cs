@@ -19,4 +19,7 @@ public class PerfilCategoria
 
     /// <summary>1 a 5. Começa em 3 e o feedback ajusta (RF04).</summary>
     public int Prioridade { get; set; } = 3;
+
+    /// <summary>Quanto texto a seção da categoria recebe. O feedback ajusta (spec 08).</summary>
+    public Comum.Profundidade Profundidade { get; set; } = Comum.Profundidade.Normal;
 }

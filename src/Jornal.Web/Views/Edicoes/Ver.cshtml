@@ -11,7 +11,10 @@
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
     <a asp-action="Index" class="link-nav">← Todas as edições</a>
-    <a class="btn btn-primary" asp-action="Pdf" asp-route-numero="@e.Numero">Baixar PDF</a>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-controller="Feedback" asp-action="Avaliar" asp-route-numero="@e.Numero">Avaliar</a>
+        <a class="btn btn-primary" asp-action="Pdf" asp-route-numero="@e.Numero">Baixar PDF</a>
+    </div>
 </div>
 
 <article class="jornal">

@@ -38,7 +38,7 @@ public class MateriaConfig : IEntityTypeConfiguration<Materia>
         b.Property(m => m.Secao).HasMaxLength(120).IsRequired();
         b.Property(m => m.Tipo).HasConversion<EnumSnakeCaseConverter<TipoMateria>>().HasMaxLength(20);
 
-        b.Property(m => m.Titulo).HasMaxLength(70).IsRequired();
+        b.Property(m => m.Titulo).HasMaxLength(100).IsRequired();
         b.Property(m => m.LinhaFina).HasMaxLength(140);
         b.Property(m => m.Texto).HasMaxLength(450);
         b.Property(m => m.MotivoDescarte).HasMaxLength(60);

@@ -31,7 +31,10 @@ public class Materia
     public Guid? CategoriaId { get; set; }
     public Categoria? Categoria { get; set; }
 
-    /// <summary>Até 70 caracteres. Em manchete dupla (RF27) contém exatamente um " + ".</summary>
+    /// <summary>
+    /// Até 70 caracteres quando escrito pelo LLM e até 100 no modo extrativo (a manchete do veículo).
+    /// Em manchete dupla (RF27) contém exatamente um " + ".
+    /// </summary>
     public required string Titulo { get; set; }
 
     /// <summary>Uma frase, até 140 caracteres, que explica o título.</summary>

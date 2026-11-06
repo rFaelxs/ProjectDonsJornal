@@ -695,8 +695,8 @@ namespace Jornal.Infrastructure.Persistencia.Migrations
 
                     b.Property<string>("Titulo")
                         .IsRequired()
-                        .HasMaxLength(70)
-                        .HasColumnType("character varying(70)")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("titulo");
 
                     b.Property<bool>("Verificada")
@@ -805,6 +805,12 @@ namespace Jornal.Infrastructure.Persistencia.Migrations
                     b.Property<int>("Prioridade")
                         .HasColumnType("integer")
                         .HasColumnName("prioridade");
+
+                    b.Property<string>("Profundidade")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("profundidade");
 
                     b.PrimitiveCollection<Guid[]>("SubtemasIds")
                         .IsRequired()

@@ -134,8 +134,8 @@ a principal nem a única da seção e renderiza de novo, até caber.
 A edição não pode depender de um provider externo para existir. Quando não há chat configurado
 (sem chave de API) ou quando o chat falha no meio da geração, o `RedatorExtrativo` assume:
 
-- **Título**: a manchete do próprio veículo, cortada em 70 caracteres e 12 palavras.
-- **Linha fina**: a primeira frase do resumo do veículo, cortada em 12 palavras.
+- **Título**: a manchete do próprio veículo, inteira até 100 caracteres (a mediana real é 75; o limite de 70 vale para o que o LLM escreve). Acima disso, cortada na última fronteira de oração, e o resto vira a linha fina.
+- **Linha fina**: o resto da manchete cortada ou, senão, a primeira frase informativa do resumo, em até 12 palavras; sem chamadas ("Entenda…") e vazia se não houver nada útil.
 - **Texto**: nenhum (formato breve). Fontes no rodapé, como em qualquer matéria.
 - **Manchete dupla**: vira duas matérias, porque juntar "A + B" exige redação.
 

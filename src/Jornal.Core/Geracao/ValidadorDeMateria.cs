@@ -8,6 +8,12 @@ namespace Jornal.Core.Geracao;
 public static class LimitesDaMateria
 {
     public const int Titulo = 70;
+
+    /// <summary>
+    /// Título que o modo extrativo aceita: a manchete do próprio veículo. A mediana das manchetes
+    /// reais é 75 caracteres e 93% cabem em 100; o limite de 70 vale para o que o LLM escreve.
+    /// </summary>
+    public const int TituloExtrativo = 100;
     public const int LinhaFina = 140;
     public const int TextoMinimo = 150;
     public const int TextoMaximo = 450;

@@ -50,7 +50,7 @@ O acervo **nunca é apagado** (RF16). Itens marcados como duplicata ficam guarda
 |--------|--------------------|
 | `usuario` | `id` (GUID), `apelido` (pseudônimo, RNF06), `consentimento_em`, `criado_em` |
 | `perfil` | `id`, `usuario_id`, `texto_livre_original` (RF01), `horario_geracao` (`time`, RF05), `fuso`, `versao` (incrementa a cada ajuste aplicado) |
-| `perfil_categoria` | `perfil_id`, `categoria_id`, `subtemas_ids` (`uuid[]`, opcional), `prioridade` (1–5, padrão 3) |
+| `perfil_categoria` | `perfil_id`, `categoria_id`, `subtemas_ids` (`uuid[]`, opcional), `prioridade` (1–5, padrão 3), `profundidade` (`breve`/`normal`/`detalhada`, padrão `normal`) |
 | `tema_perfil` | `id`, `perfil_id`, `tipo` (`especifico`/`auxiliar`/`geral`), `texto`, `categoria_id` (nullable; sempre preenchido em `geral`), `prioridade` (1–5), `profundidade` (`breve`/`normal`/`detalhada`), `embedding vector(1024)`, `ativo`, `valido_a_partir_da_edicao` (RN10) |
 | `sugestao_auxiliar` | `id`, `perfil_id`, `ref_tipo` (`categoria`/`subtema`), `ref_id`, `similaridade`, `sugerido_em`, `resposta` (`aceito`/`recusado`/`pendente`), `respondido_em` (RF11, RF42) |
 
@@ -62,7 +62,7 @@ serviço, porque o banco não tem como checar contagem diretamente, e coberta po
 | Tabela | Colunas principais |
 |--------|--------------------|
 | `edicao` | `id`, `usuario_id`, `numero` (sequencial por usuário), `data_ref`, `perfil_versao`, `status` (`gerando`/`pronta`/`falhou`), `pdf_caminho`, `paginas`, `gerada_em`, `prompt_versao`, `modelo_chat` |
-| `materia` | `id`, `edicao_id`, `ordem`, `secao` (nome da categoria, "Destaque" ou "Sugestões"), `tipo` (`principal`/`normal`/`sugestao`), `tema_perfil_id` ou `categoria_id`, `titulo`, `linha_fina`, `texto`, `verificada` (bool), `motivo_descarte` (nullable) |
+| `materia` | `id`, `edicao_id`, `ordem`, `secao` (nome da categoria, "Destaque" ou "Sugestões"), `tipo` (`principal`/`normal`/`sugestao`), `tema_perfil_id` ou `categoria_id`, `titulo` (até 70 caracteres do LLM, até 100 no modo extrativo), `linha_fina`, `texto`, `score` (prioridade × relevância, decide o corte por espaço), `verificada` (bool), `motivo_descarte` (nullable) |
 | `materia_fonte` | `materia_id`, `item_id`, `papel` (`base`/`relacionado`), `status_relacionado` (nullable, RF22) (RF23) |
 | `avaliacao` | `id`, `edicao_id`, `nota` (1–5), `comentario`, `novo_topico`, `secoes_avaliadas` (`jsonb`: `{secao: "gostei"/"neutro"/"nao_gostei"}`), `criada_em` |
 | `ajuste_perfil` | `id`, `avaliacao_id`, `tipo` (`adicionar_tema`/`remover_tema`/`mudar_prioridade`/`mudar_profundidade`/`trocar_categoria`), `payload` (`jsonb`), `justificativa`, `status` (`proposto`/`confirmado`/`rejeitado`), `aplicado_na_versao` (RF39–RF41) |
