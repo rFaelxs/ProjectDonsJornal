@@ -15,7 +15,7 @@ As especificações de implementação estão em [`docs/specs/`](docs/specs/READ
 | Banco relacional + vetorial | PostgreSQL 17 + pgvector |
 | Acesso a dados | EF Core 10 + Npgsql + Pgvector |
 | Embeddings | Ollama `bge-m3` (1024 dims) |
-| Chat | API do Groq (`llama-3.3-70b-versatile`, formato OpenAI); alternativa local: Ollama `qwen2.5:7b-instruct` |
+| Chat | API do Groq (`openai/gpt-oss-120b`, formato OpenAI); alternativa local: Ollama `qwen2.5:7b-instruct` |
 | PDF | QuestPDF |
 | Testes | xUnit + Testcontainers |
 
@@ -104,7 +104,7 @@ docker exec -i jornal-postgres pg_restore -U jornal -d jornal --clean < data/dem
 | M1 | `catalogo.json` completo, `validar-feeds`, ≥ 2 feeds ativos por categoria da demo | ✅ |
 | M2 | `coletar` + indexação + dedup, coleta diária ligada | ✅ |
 | M3 | Onboarding web (MVC), `pauta`, calibração dos limiares | ✅ |
-| M4 | Prompts v1, redator + verificador, modo extrativo sem LLM | ◐ código e testes prontos; falta avaliar 20 matérias reais com o Groq (CA-06.6) |
+| M4 | Prompts v1 e v2, redator + verificador, modo extrativo sem LLM | ◐ código e testes prontos; CA-06.6 ainda não passa: 7 de 14 matérias com fato errado na conferência de 07/11 ([conferência](docs/conferencia-das-materias.md)) |
 | M5 | PDF A4, ciclo agendado, página `/edicoes` | ✅ (falta o teste de impressão, CA-07.5) |
 | M6 | Feedback, interpretação, confirmação, histórico | ✅ (interpretador por regras sem LLM; com o chat, o LLM assume) |
 | M7 | Demo ensaiada, comparação com e sem RAG, plano B | ◐ roteiro em [`docs/demo.md`](docs/demo.md), `comparar-rag` e plano B prontos; falta ensaiar com o chat e gravar o vídeo |

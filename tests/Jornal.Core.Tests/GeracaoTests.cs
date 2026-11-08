@@ -132,6 +132,40 @@ public class GeracaoTests
         InterpretadorRedacao.LerVerificador("""{"afirmacoes": []}""").Should().BeNull();
     }
 
+    [Fact]
+    public void Verificador_v2_com_evidencia_e_lido_como_o_v1()
+    {
+        var r = InterpretadorRedacao.LerVerificador("""
+            {"afirmacoes": [{"texto": "A bolsa cai para 98 mil pontos", "evidencia": "fechou aos 98.430 pontos", "veredito": "sustentada", "trecho": "t_1"},
+                            {"texto": "O índice perde 98 mil pontos", "evidencia": "", "veredito": "nao_sustentada", "trecho": "t_1"}], "aprovada": false}
+            """)!;
+
+        r.Aprovada.Should().BeFalse();
+        r.NaoSustentadas.Should().ContainSingle().Which.Texto.Should().Be("O índice perde 98 mil pontos");
+    }
+
+    [Fact]
+    public void Prompts_v2_carregam_com_exemplos_e_versao()
+    {
+        var manchetes = ModeloDePrompt.Ler(LerPrompt("manchetes.v2.md"));
+        var verificador = ModeloDePrompt.Ler(LerPrompt("verificador.v2.md"));
+
+        manchetes.Versao.Should().Be(2);
+        verificador.Versao.Should().Be(2);
+        verificador.Exemplos.Should().Contain("\"evidencia\"");
+        verificador.Usuario.Should().Contain("{{#trechos}}");
+    }
+
+    /// <summary>Lê <c>prompts/{arquivo}</c> subindo da pasta do teste até a raiz do repositório (a do <c>Jornal.slnx</c>).</summary>
+    private static string LerPrompt(string arquivo)
+    {
+        var pasta = new DirectoryInfo(AppContext.BaseDirectory);
+        while (pasta is not null && !File.Exists(Path.Combine(pasta.FullName, "Jornal.slnx")))
+            pasta = pasta.Parent;
+
+        return File.ReadAllText(Path.Combine(pasta!.FullName, "prompts", arquivo));
+    }
+
     private const string ManchetePequena = "Concurso Público: 11 editais publicados nesta quinta-feira (5/11) somam 30.370 vagas";
 
     private const string MancheteLonga =

@@ -10,6 +10,7 @@ plano B para quando algo falhar. O desenho do roteiro está na [spec 09](specs/0
 | Docker de pé | `docker compose up -d` | `docker ps` mostra `jornal-postgres` e `jornal-ollama` saudáveis |
 | Acervo com 7+ dias | A coleta diária registrada (`scripts/registrar-coleta-diaria.ps1`) ou `jornal coletar` todo dia | `jornal status` mostra o acervo; os relacionados (RF21) dependem dele |
 | Chave do chat | `dotnet user-secrets set "Jornal:Ai:Chat:ApiKey" "<chave>" --project src/Jornal.Web` | `jornal status --chat` responde em poucos segundos |
+| Modelo liberado no Groq | Em console.groq.com, Settings → Project → Limits, a lista "Allowed Models" precisa incluir `openai/gpt-oss-120b` | `status --chat` sem HTTP 403 `model_permission_blocked_project` |
 | Perfil da demo pronto | Onboarding em `/perfil/novo` com as 4 categorias da demo e 2 ou 3 temas | `jornal pauta --apelido demo` mostra uma pauta com material |
 | Plano B gerado | Ver "Plano B" abaixo | Os arquivos existem em `data/demo/` |
 
@@ -24,25 +25,30 @@ entrar, para o Postgres e o Ollama estarem com o cache quente.
 | 1:30 a 3:00 | Arquitetura RAG | Diagrama da [spec 00](specs/00-arquitetura.md): RSS → embeddings → pgvector → LLM restrito aos trechos | Slide |
 | 3:00 a 4:00 | Perfil | 4 categorias, temas específicos e auxiliares aceitos | `http://localhost:5204/perfil?apelido=demo` |
 | 4:00 a 5:30 | **Edição 1** | A edição pronta, com uma matéria, a fonte e um relacionado | `jornal gerar --apelido demo --sem-coleta --refazer`, depois o PDF em `/edicoes` |
-| 5:30 a 7:00 | **Com × sem RAG** | O modelo sozinho (inventa ou diz que não sabe) × o fato de ontem com fonte | `jornal comparar-rag --tema "vazamento de dados de investidores"` |
-| 7:00 a 9:00 | **Feedback → edição 2** | Avaliar com "menos futebol, mais cibersegurança", ver as mudanças propostas, confirmar, gerar a edição seguinte | `/edicoes/1/avaliar`, depois `jornal gerar --apelido demo --sem-coleta --data AAAA-MM-DD` |
+| 5:30 a 7:00 | **Com × sem RAG** | O modelo sozinho (inventa ou diz que não sabe) × o fato de ontem com fonte | `jornal comparar-rag --tema "<tema com notícia do dia>"` |
+| 7:00 a 9:00 | **Feedback → edição 2** | Avaliar com "menos futebol, mais cibersegurança", ver as mudanças propostas, confirmar, disparar a edição seguinte | `/edicoes/1/avaliar`, depois `jornal gerar --apelido demo --sem-coleta --data AAAA-MM-DD` |
 | 9:00 a 10:00 | Fechamento | Limitações (matéria descartada pelo verificador, RN01) e próximos passos | `/edicoes/2`, "ficaram de fora" |
 
 ### Notas de cada momento
 
-**Edição 1.** Gere a edição na véspera e mostre o PDF pronto; ao vivo, só a edição 2 (a geração
-com o chat leva dezenas de segundos). Sem a chave, a edição sai no modo extrativo, com um aviso no
-cabeçalho: serve para o plano B, mas a demonstração do redator pede a chave.
+**Edição 1.** Gere a edição na véspera e mostre o PDF pronto; ao vivo, só a edição 2. No plano
+gratuito do Groq a geração leva de 3 a 5 minutos: o limite é de 8 mil tokens por minuto, e cada
+matéria passa pelo redator e pelo verificador. Sem a chave, a edição sai no modo extrativo, com um
+aviso no cabeçalho: serve para o plano B, mas a demonstração do redator pede a chave.
 
-**Com × sem RAG.** Use um tema descritivo. Uma palavra solta pontua baixo no `bge-m3`: "cibersegurança"
-sozinho recupera 0 trechos, enquanto "vazamento de dados de investidores" recupera o caso do FGC com
-similaridade 0,71 (ver [calibração](calibracao.md)). A coluna da direita lista as fontes a partir do
-acervo, não do modelo.
+**Com × sem RAG.** Use um tema descritivo e que tenha notícia nas últimas 24 horas: confira antes com
+`jornal calibrar --tema "..."`. Uma palavra solta pontua baixo no `bge-m3`: "cibersegurança" sozinho
+recupera 0 trechos, enquanto "vazamento de dados de investidores" recuperou o caso do FGC com
+similaridade 0,71 (ver [calibração](calibracao.md)), mas só enquanto o fato estava na janela. Em
+06/11 o mesmo tema já não tinha trecho, e "dólar e Ibovespa" mostrou bem o contraste: sozinho, o
+modelo disse que não sabia; com o acervo, resumiu a notícia do G1 do dia, com a fonte. A coluna da
+direita lista as fontes a partir do acervo, não do modelo.
 
-**Feedback → edição 2.** A diferença visível está na seção de Esportes: prioridade 1 abre 1 assunto
-em vez de 2 (regra em [spec 05](specs/05-recuperacao.md)). O tema novo ("cibersegurança") entra a
-partir da edição seguinte, como manda o RN10. Se o tema já existir no perfil, o sistema não o propõe
-de novo.
+**Feedback → edição 2.** Dispare o `gerar` logo depois de confirmar o ajuste e siga para o
+fechamento enquanto ele roda; se passar de 5 minutos, abra o PDF do plano B. A diferença visível
+está na seção de Esportes: prioridade 1 abre 1 assunto em vez de 2 (regra em
+[spec 05](specs/05-recuperacao.md)). O tema novo ("cibersegurança") entra a partir da edição
+seguinte, como manda o RN10. Se o tema já existir no perfil, o sistema não o propõe de novo.
 
 **Fechamento.** Em `/edicoes/N`, a seção "ficaram de fora" lista o que o verificador ou o limite de
 páginas cortou e o motivo. É a prova do RN01: o sistema prefere omitir a inventar.

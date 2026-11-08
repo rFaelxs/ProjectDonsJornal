@@ -16,7 +16,7 @@ com modelo local, permite refazer só a matéria que falhou e deixa a rastreabil
 
 ## Template de estilo (RF28, RN06)
 
-Arquivo `prompts/manchetes.v1.md`, carregado em tempo de execução. O caminho fica em
+Arquivo `prompts/manchetes.v2.md`, carregado em tempo de execução. O caminho fica em
 `Jornal:Prompts:Manchetes`, então trocar de estilo é trocar de arquivo, sem recompilar.
 
 Estrutura do arquivo:
@@ -80,7 +80,7 @@ marcas ou layout de publicações reais (RN06).
 
 ## Verificador (RN01, RN05)
 
-Segunda chamada ao LLM, com `prompts/verificador.v1.md` e temperatura 0:
+Segunda chamada ao LLM, com `prompts/verificador.v2.md` e temperatura 0:
 
 > Dados os TRECHOS e a MATÉRIA, liste cada afirmação factual do título, da linha fina, do texto e dos
 > status. Para cada uma, diga `sustentada` ou `nao_sustentada`, com o ID do trecho que a sustenta.
@@ -91,6 +91,9 @@ Segunda chamada ao LLM, com `prompts/verificador.v1.md` e temperatura 0:
 ```
 
 - `aprovada = false` se houver qualquer `nao_sustentada`.
+- Arredondar é aceitável ("cerca de 166 mil" para 166,2 mil). Mudar o papel de um número (nível × variação),
+  ligar dois fatos por causa e efeito sem o trecho dizer, ou dar previsão como fato é `nao_sustentada`
+  (regras explícitas na v2 do prompt, com um exemplo fictício).
 - Reprovada: o sistema chama o redator de novo, uma vez, incluindo as afirmações não sustentadas como
   "não diga isto". Se reprovar de novo, a matéria é descartada (`motivo_descarte = "verificador"`).
 - Se a principal for descartada, o próximo assunto de maior score assume o lugar.
@@ -147,6 +150,6 @@ a edição inteira sai assim; com o chat falhando numa matéria, só ela sai ass
 
 Implementação: `RedatorLlm` (redator com LLM, validação local, verificador e as novas tentativas
 desta spec), `VerificadorLlm`, `RedatorExtrativo`, `ValidadorDeMateria` e `MontadorDeEdicao`.
-Os exemplos few-shot de `prompts/manchetes.v1.md` são originais, com fatos e veículos fictícios
+Os exemplos few-shot de `prompts/manchetes.v2.md` e `prompts/verificador.v2.md` são originais, com fatos e veículos fictícios
 (RN06). CA-06.1 a CA-06.5 têm teste automatizado; CA-06.6 (20 matérias reais sem fato
-inventado) depende do chat configurado.
+inventado) ainda não passa: na conferência de 07/11, 7 de 14 matérias tinham um fato errado ([conferência](../conferencia-das-materias.md)).

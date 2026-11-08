@@ -27,7 +27,7 @@
 | Acesso a dados | EF Core 10 + `Npgsql.EntityFrameworkCore.PostgreSQL` + `Pgvector.EntityFrameworkCore` | Migrations e consultas vetoriais tipadas |
 | Abstração de IA | `Microsoft.Extensions.AI` (`IChatClient`, `IEmbeddingGenerator<string, Embedding<float>>`) | Permite trocar Ollama ↔ API por configuração |
 | Embeddings | Ollama local, modelo `bge-m3` (1024 dims, multilíngue) | ⚠ Decisão proposta. Bom em português, roda local e não tem custo por chamada. |
-| Modelo de chat | Configurável. Padrão: API do Groq (`llama-3.3-70b-versatile`); alternativa local: Ollama `qwen2.5:7b-instruct` | ✅ Decidido em 06/11/2026. Ver "Modelo de linguagem" abaixo. |
+| Modelo de chat | Configurável. Padrão: API do Groq (`openai/gpt-oss-120b`); alternativa local: Ollama `qwen2.5:7b-instruct` | ✅ Decidido em 06/11/2026. Ver "Modelo de linguagem" abaixo. |
 | Feeds | `System.ServiceModel.Syndication` | Indicado no levantamento; lê RSS 2.0 e Atom |
 | PDF | QuestPDF (Community License) | ⚠ Decisão proposta. API fluente em C#, layout em colunas, gratuito para uso individual e acadêmico. |
 | QR code | QRCoder | Gera PNG em memória, sem dependências |
@@ -51,7 +51,7 @@ que cresce ~1.000 itens/dia.
 - **Embeddings sempre locais** (Ollama `bge-m3`). Trocar o modelo de embedding exige reindexar o
   acervo, então ele precisa ficar estável.
 - **Chat configurável** em `Jornal:Ai:Chat:Provider` (`Ollama` | `OpenAICompatible`). **O padrão é
-  a API do Groq** (`OpenAICompatible`, `llama-3.3-70b-versatile`, `https://api.groq.com/openai/v1`),
+  a API do Groq** (`OpenAICompatible`, `openai/gpt-oss-120b`, `https://api.groq.com/openai/v1`),
   com a chave em user-secrets. Motivo: na máquina de desenvolvimento (CPU, 16 GB), o `qwen2.5:7b`
   local levava mais de 5 min para carregar e ~34 s por extração quente, e disputava memória com o
   `bge-m3`. O Ollama local segue como alternativa, trocando só a configuração.
@@ -73,8 +73,8 @@ ProjectDonsJornal/
 │  ├─ Jornal.Web/              # MVC: Controllers, Views, ViewModels (onboarding, perfil, edições, feedback) + host do agendador
 │  └─ Jornal.Cli/              # comandos: validar-feeds, coletar, gerar, seed, comparar-rag
 ├─ prompts/                    # templates de prompt versionados (RF28)
-│  ├─ manchetes.v1.md
-│  ├─ verificador.v1.md
+│  ├─ manchetes.v2.md         # a v1 fica no repositório: cada edição grava a versão usada
+│  ├─ verificador.v2.md
 │  ├─ extrair-temas.v1.md
 │  └─ interpretar-feedback.v1.md
 ├─ data/
@@ -125,11 +125,11 @@ Seção `Jornal` do `appsettings.json`. Os valores iniciais serão calibrados no
 | `Edicao:MaxMaterias` | 8 | Total de matérias, sem contar as sugestões |
 | `Edicao:MaxSugestoes` | 2 | RF30 |
 | `Edicao:MaxPaginas` | 2 | RF32, RNF05 |
-| `Ai:Chat:Provider` / `Model` / `Endpoint` | OpenAICompatible / llama-3.3-70b-versatile / https://api.groq.com/openai/v1 | Chave em `Ai:Chat:ApiKey`, só via user-secrets ou variável de ambiente |
+| `Ai:Chat:Provider` / `Model` / `Endpoint` | OpenAICompatible / openai/gpt-oss-120b / https://api.groq.com/openai/v1 | Chave em `Ai:Chat:ApiKey`, só via user-secrets ou variável de ambiente |
 | `Ai:Chat:TimeoutSegundos` / `Ai:Embedding:TimeoutSegundos` | 60 / 300 | Tempo máximo por chamada |
 | `Ai:Embedding:Model` | bge-m3 | |
 | `Entrega:Pasta` | `data/edicoes` | RF35 |
-| `Prompts:Manchetes` | `prompts/manchetes.v1.md` | RF28 |
+| `Prompts:Manchetes` / `Verificador` | `prompts/manchetes.v2.md` / `prompts/verificador.v2.md` | RF28 |
 
 ## Decisões em aberto: situação
 

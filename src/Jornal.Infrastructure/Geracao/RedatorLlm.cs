@@ -124,10 +124,19 @@ public class RedatorLlm(
                 new(ChatRole.User, Complementar(usuario, correcao, naoDiga))
             };
 
-            var resposta = await chat.GetResponseAsync(mensagens,
-                new OpcoesDeChat { ResponseFormat = ChatResponseFormat.Json, Temperature = 0.4f }, ct);
+            string? texto;
+            try
+            {
+                var resposta = await chat.GetResponseAsync(mensagens,
+                    new OpcoesDeChat { ResponseFormat = ChatResponseFormat.Json, Temperature = 0.4f }, ct);
+                texto = resposta.Text;
+            }
+            catch (System.ClientModel.ClientResultException e) when (e.Status == 400 && e.Message.Contains("json_validate_failed"))
+            {
+                texto = null;
+            }
 
-            var materia = InterpretadorRedacao.LerRedator(resposta.Text);
+            var materia = texto is null ? null : InterpretadorRedacao.LerRedator(texto);
             if (materia is null)
             {
                 correcao = "A resposta anterior não era o JSON pedido.";

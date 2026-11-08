@@ -48,10 +48,19 @@ public class VerificadorLlm(
 
         for (var tentativa = 1; tentativa <= Tentativas; tentativa++)
         {
-            var resposta = await chat.GetResponseAsync(mensagens,
-                new OpcoesDeChat { ResponseFormat = ChatResponseFormat.Json, Temperature = 0 }, ct);
+            string? texto;
+            try
+            {
+                var resposta = await chat.GetResponseAsync(mensagens,
+                    new OpcoesDeChat { ResponseFormat = ChatResponseFormat.Json, Temperature = 0 }, ct);
+                texto = resposta.Text;
+            }
+            catch (System.ClientModel.ClientResultException e) when (e.Status == 400 && e.Message.Contains("json_validate_failed"))
+            {
+                texto = null;
+            }
 
-            if (InterpretadorRedacao.LerVerificador(resposta.Text) is { } resultado) return resultado;
+            if (texto is not null && InterpretadorRedacao.LerVerificador(texto) is { } resultado) return resultado;
 
             log.LogWarning("Verificador devolveu JSON inválido na tentativa {Tentativa}", tentativa);
         }
