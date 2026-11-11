@@ -144,6 +144,7 @@ Pelo terminal:
 dotnet run --project src/Jornal.Cli -- gerar --apelido demo
 dotnet run --project src/Jornal.Cli -- gerar --apelido demo --sem-coleta --refazer
 dotnet run --project src/Jornal.Cli -- gerar --apelido demo --data 2026-11-07
+dotnet run --project src/Jornal.Cli -- previa --apelido demo --numero 1   # cada página em PNG, ao lado do PDF
 ```
 
 Sem a chave do chat, a edição sai no **modo extrativo**: manchete e começo do resumo de cada

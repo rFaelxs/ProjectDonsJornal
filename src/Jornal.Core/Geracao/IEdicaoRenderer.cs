@@ -8,6 +8,9 @@ public interface IEdicaoRenderer
     /// <summary>PNG da página 1, usado na página web e no plano B da demo.</summary>
     Task<byte[]> RenderPreviaAsync(EdicaoImpressa edicao, CancellationToken ct);
 
+    /// <summary>PNG de cada página, na ordem, para conferir o PDF sem abrir um leitor (<c>jornal previa</c>).</summary>
+    Task<IReadOnlyList<byte[]>> RenderPaginasAsync(EdicaoImpressa edicao, CancellationToken ct);
+
     /// <summary>Quantas páginas o PDF ocupa, para o corte de RNF05 sem gravar arquivo.</summary>
     Task<int> ContarPaginasAsync(EdicaoImpressa edicao, CancellationToken ct);
 }

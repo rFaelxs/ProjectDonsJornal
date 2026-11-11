@@ -31,6 +31,11 @@ public class RenderizadorPdf : IEdicaoRenderer
             .GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 110 })
             .First());
 
+    public Task<IReadOnlyList<byte[]>> RenderPaginasAsync(EdicaoImpressa edicao, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<byte[]>>(Documento(edicao)
+            .GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 130 })
+            .ToList());
+
     public Task<int> ContarPaginasAsync(EdicaoImpressa edicao, CancellationToken ct) =>
         Task.FromResult(ContarPaginas(Documento(edicao).GeneratePdf()));
 
@@ -101,7 +106,7 @@ public class RenderizadorPdf : IEdicaoRenderer
                     colunas.Content().Column(c => Corpo(c, resto));
                 });
 
-            coluna.Item().PaddingTop(14).Element(c => Fim(c, e));
+            coluna.Item().PaddingTop(10).Element(c => Fim(c, e));
         });
 
         p.Footer().AlignCenter().Text(t =>
@@ -174,7 +179,7 @@ public class RenderizadorPdf : IEdicaoRenderer
                 c.Item().Text(m.LinhaFina).Italic().FontSize(destaque ? 12 : 10.5f);
 
             if (!string.IsNullOrWhiteSpace(m.Texto))
-                c.Item().PaddingTop(1).Text(m.Texto).Justify();
+                c.Item().PaddingTop(1).Text(m.Texto).AlignLeft();
 
             foreach (var r in m.Relacionados)
                 c.Item().Text(t =>
@@ -194,15 +199,18 @@ public class RenderizadorPdf : IEdicaoRenderer
 
     private static void Fim(IContainer container, EdicaoImpressa e)
     {
-        container.Column(c =>
+        container.ShowEntire().Column(c =>
         {
             c.Item().LineHorizontal(0.75f).LineColor(Colors.Black);
             c.Item().PaddingTop(1.5f).LineHorizontal(0.75f).LineColor(Colors.Black);
-            c.Item().PaddingTop(8).AlignCenter().Text($"— Fim da edição nº {e.Numero} —").FontSize(11).SemiBold();
-            c.Item().AlignCenter().Text("Você chegou ao fim. Bom dia.").Italic();
+            c.Item().PaddingTop(5).AlignCenter().Text(t =>
+            {
+                t.Span($"Fim da edição nº {e.Numero}. ").SemiBold();
+                t.Span("Você chegou ao fim. Bom dia.").Italic();
+            });
 
             if (!string.IsNullOrWhiteSpace(e.EnderecoAvaliacao))
-                c.Item().PaddingTop(4).AlignCenter().Text($"Avalie esta edição: {e.EnderecoAvaliacao}")
+                c.Item().PaddingTop(1).AlignCenter().Text($"Avalie esta edição: {e.EnderecoAvaliacao}")
                     .FontSize(8).FontColor(Cinza);
         });
     }

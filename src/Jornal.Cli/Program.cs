@@ -55,6 +55,7 @@ try
         "calibrar" => await ComandoCalibrar.ExecutarAsync(app.Services, argumentos, ct),
         "regerar-temas" => await RegerarTemasAsync(app.Services, ct),
         "gerar" => await ComandoGerar.ExecutarAsync(app.Services, argumentos, ct),
+        "previa" => await ComandoPrevia.ExecutarAsync(app.Services, argumentos, ct),
         "comparar-rag" => await ComandoCompararRag.ExecutarAsync(app.Services, argumentos, ct),
         "exportar-teste" => await ComandoDadosDoTeste.ExportarAsync(app.Services, argumentos, ct),
         "excluir-usuario" => await ComandoDadosDoTeste.ExcluirAsync(app.Services, argumentos, ct),
@@ -111,6 +112,8 @@ static int Ajuda()
         Edição (M4 e M5):
           gerar [--apelido x] [--data AAAA-MM-DD] [--sem-coleta] [--refazer]
                                               roda o ciclo e gera o PDF da edição
+          previa [--apelido x] [--numero N] [--saida pasta] [--pdf]
+                                              grava cada página em PNG; --pdf regrava o PDF
 
         Teste de usuário (M6):
           exportar-teste [--saida pasta]      CSVs anonimizados (edições, seções, auxiliares, ajustes)
