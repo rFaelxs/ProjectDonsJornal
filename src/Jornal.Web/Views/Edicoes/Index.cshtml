@@ -1,49 +1,64 @@
 @model EdicoesViewModel
 @using Jornal.Core.Geracao
+@using Jornal.Web.Services
 @{
     ViewData["Title"] = "Edições";
 }
 
-<h1 class="titulo">Edições de @Model.Apelido</h1>
+<header class="topo">
+    <h1>Edições</h1>
+    <p>Todas as edições de @Model.Apelido, da mais recente para a mais antiga.</p>
+</header>
 
 @if (Model.Edicoes.Count == 0)
 {
-    <p class="text-secondary">Nenhuma edição ainda. A primeira sai no horário do seu perfil, ou pela página inicial em "Gerar agora".</p>
+    <section class="cartao formulario">
+        <p class="rotulo">Nenhuma edição ainda</p>
+        <p class="texto-apoio">A primeira sai no horário do seu perfil. Se não quiser esperar, gere agora pela página inicial.</p>
+        <div class="capa-acoes">
+            <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Ir para o início</a>
+        </div>
+    </section>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead>
-                <tr><th>Nº</th><th>Data</th><th>Situação</th><th>Matérias</th><th>Redação</th><th></th></tr>
-            </thead>
-            <tbody>
-                @foreach (var e in Model.Edicoes)
+    <ul class="lista-edicoes">
+        @foreach (var e in Model.Edicoes)
+        {
+            <li class="cartao">
+                <div>
+                    <p class="rotulo @(e.Status == StatusEdicao.Falhou ? "rotulo-destaque" : "")">
+                        @DataDoSite.DiaCurto(e.DataRef)/@e.DataRef.Year
+                        @switch (e.Status)
+                        {
+                            case StatusEdicao.Falhou: <span>· não foi gerada</span> break;
+                            case StatusEdicao.Gerando: <span>· sendo gerada…</span> break;
+                        }
+                    </p>
+                    <h2>Edição nº @e.Numero</h2>
+                    @if (e.Status == StatusEdicao.Pronta)
+                    {
+                        <p class="capa-meta">
+                            @e.MateriasPublicadas @(e.MateriasPublicadas == 1 ? "matéria" : "matérias") ·
+                            @e.Paginas @(e.Paginas == 1 ? "página" : "páginas")
+                            @if (e.MateriasDescartadas > 0)
+                            {
+                                <span>· @e.MateriasDescartadas @(e.MateriasDescartadas == 1 ? "ficou" : "ficaram") de fora</span>
+                            }
+                            · @(e.Nota is { } nota ? $"avaliada com {nota} {(nota == 1 ? "estrela" : "estrelas")}" : "sem avaliação")
+                        </p>
+                    }
+                </div>
+
+                @if (e.Status == StatusEdicao.Pronta)
                 {
-                    <tr>
-                        <td>@e.Numero</td>
-                        <td>@e.DataRef.ToString("dd/MM/yyyy")</td>
-                        <td>
-                            @switch (e.Status)
-                            {
-                                case StatusEdicao.Pronta: <span>Pronta · @e.Paginas pág.</span> break;
-                                case StatusEdicao.Falhou: <span class="text-danger">Falhou</span> break;
-                                default: <span class="text-secondary">Gerando…</span> break;
-                            }
-                        </td>
-                        <td>@e.MateriasPublicadas@(e.MateriasDescartadas > 0 ? $" (+{e.MateriasDescartadas} fora)" : "")</td>
-                        <td class="small text-secondary">@e.ModeloChat</td>
-                        <td class="text-end text-nowrap">
-                            @if (e.Status == StatusEdicao.Pronta)
-                            {
-                                <a class="btn btn-sm btn-outline-primary" asp-action="Ver" asp-route-numero="@e.Numero">Ler</a>
-                                <a class="btn btn-sm btn-primary" asp-action="Pdf" asp-route-numero="@e.Numero">PDF</a>
-                                <a class="btn btn-sm btn-outline-secondary" asp-controller="Feedback" asp-action="Avaliar" asp-route-numero="@e.Numero">@(e.Nota is { } n ? $"{n}★" : "Avaliar")</a>
-                            }
-                        </td>
-                    </tr>
+                    <div class="lista-edicoes-acoes">
+                        <a class="btn btn-primary" asp-action="Ver" asp-route-numero="@e.Numero">Ler</a>
+                        <a class="btn btn-neutro" asp-action="Pdf" asp-route-numero="@e.Numero"><partial name="_IconeBaixar" /> PDF</a>
+                        <a class="btn btn-neutro" asp-controller="Feedback" asp-action="Avaliar" asp-route-numero="@e.Numero">@(e.Nota is null ? "Avaliar" : "Ver avaliação")</a>
+                    </div>
                 }
-            </tbody>
-        </table>
-    </div>
+            </li>
+        }
+    </ul>
 }

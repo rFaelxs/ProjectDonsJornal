@@ -1,5 +1,11 @@
 @{
     ViewData["Title"] = "Erro";
 }
-<h1 class="titulo">Algo deu errado.</h1>
-<p>Confira se o Postgres e o Ollama estão de pé (<code>docker compose up -d</code>) e tente de novo.</p>
+
+<header class="topo">
+    <h1>Algo deu errado.</h1>
+    <p>O banco de dados ou o modelo de embeddings não respondeu. Confira se estão de pé com <code>docker compose up -d</code> e tente de novo.</p>
+    <div class="topo-acoes">
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Voltar ao início</a>
+    </div>
+</header>

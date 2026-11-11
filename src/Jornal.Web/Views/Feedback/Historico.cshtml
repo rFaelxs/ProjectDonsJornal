@@ -4,30 +4,40 @@
     ViewData["Title"] = "Histórico";
 }
 
-<h1 class="titulo">Histórico de @Model.Apelido</h1>
-<p class="text-secondary">Edições, notas e mudanças de perfil, da mais antiga para a mais recente.</p>
+<header class="topo">
+    <h1>Histórico</h1>
+    <p>Edições, notas e mudanças de perfil de @Model.Apelido, da mais antiga para a mais recente.</p>
+</header>
 
-@if (Model.Eventos.Count == 0)
-{
-    <p>Ainda não há nada por aqui.</p>
-}
-
-<ol class="linha-do-tempo">
-    @foreach (var e in Model.Eventos)
+<section class="cartao formulario">
+    @if (Model.Eventos.Count == 0)
     {
-        <li class="@(e.Tipo == TipoDeEvento.Ajuste ? "ajuste" : "edicao")">
-            <div class="quando">@e.Quando.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
-            <div>
-                <strong>@e.Titulo</strong>
-                @if (!string.IsNullOrWhiteSpace(e.Situacao))
-                {
-                    <span class="badge text-bg-light border">@e.Situacao</span>
-                }
-                @if (!string.IsNullOrWhiteSpace(e.Detalhe))
-                {
-                    <div class="small text-secondary">@e.Detalhe</div>
-                }
-            </div>
-        </li>
+        <p class="rotulo">Ainda não há nada por aqui</p>
+        <p class="texto-apoio">As edições e as suas avaliações aparecem aqui conforme forem acontecendo.</p>
+        <div class="capa-acoes">
+            <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Voltar ao início</a>
+        </div>
     }
-</ol>
+    else
+    {
+        <ol class="linha-do-tempo">
+            @foreach (var e in Model.Eventos)
+            {
+                <li class="@(e.Tipo == TipoDeEvento.Ajuste ? "ajuste" : "edicao")">
+                    <div class="quando">@e.Quando.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                    <div>
+                        <span class="linha-do-tempo-titulo">@e.Titulo</span>
+                        @if (!string.IsNullOrWhiteSpace(e.Situacao))
+                        {
+                            <span class="etiqueta">@e.Situacao</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(e.Detalhe))
+                        {
+                            <div class="lista-linhas-meta">@e.Detalhe</div>
+                        }
+                    </div>
+                </li>
+            }
+        </ol>
+    }
+</section>

@@ -1,7 +1,7 @@
 @model OnboardingViewModel
 
-<h2 class="h5">Escolha exatamente @Model.CategoriasExigidas categorias</h2>
-<p class="text-secondary">
+<h2 class="formulario-titulo">Escolha exatamente @Model.CategoriasExigidas categorias</h2>
+<p class="texto-apoio">
     Elas viram as seções do jornal. Dentro de cada uma, marque subtemas se quiser um recorte;
     sem subtemas, vale a categoria inteira.
     <strong id="contador-categorias" data-exigidas="@Model.CategoriasExigidas"></strong>
@@ -26,12 +26,12 @@
                     }
                     else
                     {
-                        <div class="d-flex flex-wrap gap-1">
+                        <div class="pilulas">
                             @foreach (var s in c.Subtemas)
                             {
                                 <input type="checkbox" class="btn-check" name="SubtemasIds" value="@s.Id" id="sub-@s.Id"
                                        checked="@(escolha?.SubtemasIds.Contains(s.Id) == true)" autocomplete="off" />
-                                <label class="btn btn-sm btn-outline-secondary chip" for="sub-@s.Id">@s.Nome</label>
+                                <label class="pilula pilula-pequena" for="sub-@s.Id">@s.Nome</label>
                             }
                         </div>
                     }

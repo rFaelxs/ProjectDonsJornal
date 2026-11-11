@@ -9,11 +9,13 @@
     string? secao = null;
 }
 
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-    <a asp-action="Index" class="link-nav">← Todas as edições</a>
-    <div class="d-flex gap-2">
-        <a class="btn btn-outline-primary" asp-controller="Feedback" asp-action="Avaliar" asp-route-numero="@e.Numero">Avaliar</a>
-        <a class="btn btn-primary" asp-action="Pdf" asp-route-numero="@e.Numero">Baixar PDF</a>
+<div class="leitura-barra">
+    <a asp-action="Index" class="voltar">← Todas as edições</a>
+    <div class="leitura-acoes">
+        <a class="btn btn-primary" asp-controller="Feedback" asp-action="Avaliar" asp-route-numero="@e.Numero">
+            @(Model.Resumo.Nota is null ? "Avaliar a edição" : "Ver avaliação")
+        </a>
+        <a class="btn btn-neutro" asp-action="Pdf" asp-route-numero="@e.Numero"><partial name="_IconeBaixar" /> Baixar PDF</a>
     </div>
 </div>
 
@@ -59,16 +61,24 @@
     </footer>
 </article>
 
-@if (Model.Descartadas.Count > 0)
-{
-    <details class="mt-4 small">
-        <summary>@Model.Descartadas.Count matéria(s) ficaram de fora</summary>
-        <ul class="mt-2">
+<section class="cartao formulario leitura-bastidores">
+    @if (Model.Descartadas.Count > 0)
+    {
+        <p class="rotulo rotulo-destaque">
+            @Model.Descartadas.Count @(Model.Descartadas.Count == 1 ? "matéria ficou" : "matérias ficaram") de fora
+        </p>
+        <p class="texto-apoio">
+            O sistema prefere omitir a inventar: o que as fontes não sustentam, ou não cabe nas 2 páginas, não entra.
+        </p>
+        <ul class="lista-linhas">
             @foreach (var (titulo, motivo) in Model.Descartadas)
             {
-                <li>@titulo <span class="text-secondary">— @EdicaoViewModel.MotivoLegivel(motivo)</span></li>
+                <li>
+                    <span class="lista-linhas-titulo">@titulo</span>
+                    <span class="lista-linhas-meta">@EdicaoViewModel.MotivoLegivel(motivo)</span>
+                </li>
             }
         </ul>
-    </details>
-}
-<p class="small text-secondary mt-2">Redação: @Model.Resumo.ModeloChat</p>
+    }
+    <p class="cartao-nota mb-0 @(Model.Descartadas.Count > 0 ? "mt-3" : "")">Redação: @Model.Resumo.ModeloChat</p>
+</section>

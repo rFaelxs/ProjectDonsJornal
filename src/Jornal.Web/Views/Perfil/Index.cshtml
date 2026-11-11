@@ -7,73 +7,77 @@
     var auxiliares = p.Sugestoes.Where(s => s.Resposta == RespostaSugestao.Aceito).ToList();
 }
 
-<div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2">
-    <h1 class="titulo">Perfil de @p.Apelido</h1>
-    <a class="btn btn-outline-primary" asp-action="Editar">Editar perfil</a>
-</div>
-<p class="text-secondary">Versão @p.Versao · edição às @p.Horario.ToString("HH\\:mm") (horário de Brasília)</p>
-<p class="small"><a asp-controller="Edicoes" asp-action="Index">Ver as edições</a></p>
+<header class="topo">
+    <h1>Meu perfil</h1>
+    <p>@p.Apelido · versão @p.Versao · edição todo dia às @p.Horario.ToString("HH\\:mm"), horário de Brasília.</p>
+    <div class="topo-acoes">
+        <a class="btn btn-primary" asp-action="Editar">Editar perfil</a>
+        <a class="btn btn-neutro" asp-action="Editar" asp-route-passo="Horario">Alterar horário</a>
+        <a class="btn btn-neutro" asp-controller="Feedback" asp-action="Historico">Histórico de avaliações</a>
+    </div>
+</header>
 
-<div class="row g-4 mt-1">
-    <section class="col-md-6">
-        <h2 class="h5">Categorias</h2>
-        <ul class="list-group">
+<div class="capa-grade">
+    <section class="cartao formulario">
+        <p class="rotulo">Categorias · viram as seções</p>
+        <ul class="lista-linhas">
             @foreach (var c in p.Categorias)
             {
                 var subtemas = Model.NomesDosSubtemas(c).ToList();
-                <li class="list-group-item">
-                    <strong>@Model.NomeDaCategoria(c.CategoriaId)</strong>
-                    @if (subtemas.Count > 0)
-                    {
-                        <div class="small text-secondary">@string.Join(" · ", subtemas)</div>
-                    }
+                <li>
+                    <span class="lista-linhas-titulo">@Model.NomeDaCategoria(c.CategoriaId)</span>
+                    <span class="lista-linhas-meta">@(subtemas.Count > 0 ? string.Join(" · ", subtemas) : "a categoria inteira")</span>
                 </li>
             }
         </ul>
+
+        @if (!string.IsNullOrWhiteSpace(p.TextoLivre))
+        {
+            <p class="rotulo mt-4">O que você escreveu</p>
+            <blockquote class="texto-livre mb-0">@p.TextoLivre</blockquote>
+        }
     </section>
 
-    <section class="col-md-6">
-        <h2 class="h5">Temas específicos <span class="text-secondary small">viram manchete</span></h2>
-        @if (especificos.Count == 0)
-        {
-            <p class="text-secondary">Nenhum.</p>
-        }
-        <ul class="list-unstyled">
-            @foreach (var t in especificos)
+    <aside class="capa-lateral">
+        <section class="cartao cartao-lateral">
+            <p class="rotulo">Temas específicos · viram manchete</p>
+            @if (especificos.Count == 0)
             {
-                <li>@t.Texto <span class="text-secondary small">@Model.NomeDaCategoria(t.CategoriaId)</span></li>
+                <p class="cartao-nota mb-0">Nenhum.</p>
             }
-        </ul>
+            <ul class="lista-temas">
+                @foreach (var t in especificos)
+                {
+                    <li>@t.Texto <span>@Model.NomeDaCategoria(t.CategoriaId)</span></li>
+                }
+            </ul>
+        </section>
 
         @if (gerais.Count > 0)
         {
-            <h2 class="h5 mt-3">Temas gerais <span class="text-secondary small">reforçam a seção</span></h2>
-            <ul class="list-unstyled">
-                @foreach (var t in gerais)
-                {
-                    <li>@t.Texto <span class="text-secondary small">@Model.NomeDaCategoria(t.CategoriaId)</span></li>
-                }
-            </ul>
+            <section class="cartao cartao-lateral">
+                <p class="rotulo">Temas gerais · reforçam a seção</p>
+                <ul class="lista-temas">
+                    @foreach (var t in gerais)
+                    {
+                        <li>@t.Texto <span>@Model.NomeDaCategoria(t.CategoriaId)</span></li>
+                    }
+                </ul>
+            </section>
         }
 
-        <h2 class="h5 mt-3">Temas auxiliares <span class="text-secondary small">bloco de sugestões</span></h2>
-        @if (auxiliares.Count == 0)
-        {
-            <p class="text-secondary">Nenhum aceito.</p>
-        }
-        <ul class="list-unstyled">
-            @foreach (var s in auxiliares)
+        <section class="cartao cartao-lateral">
+            <p class="rotulo">Temas auxiliares · sugestões</p>
+            @if (auxiliares.Count == 0)
             {
-                <li>@s.Sugestao.Nome</li>
+                <p class="cartao-nota mb-0">Nenhum aceito.</p>
             }
-        </ul>
-    </section>
+            <div class="etiquetas mb-0">
+                @foreach (var s in auxiliares)
+                {
+                    <span class="etiqueta">@s.Sugestao.Nome</span>
+                }
+            </div>
+        </section>
+    </aside>
 </div>
-
-@if (!string.IsNullOrWhiteSpace(p.TextoLivre))
-{
-    <section class="mt-4">
-        <h2 class="h6 text-secondary">O que você escreveu</h2>
-        <blockquote class="texto-livre">@p.TextoLivre</blockquote>
-    </section>
-}

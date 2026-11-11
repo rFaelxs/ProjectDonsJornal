@@ -123,15 +123,47 @@ public class PerfilViewModel
             .Select(s => s.Nome) ?? [];
 }
 
-/// <summary>A página inicial.</summary>
+/// <summary>A página inicial: a edição do dia, a próxima, a avaliação, o perfil e as anteriores.</summary>
 public class InicioViewModel
 {
     public PerfilAtual? Perfil { get; init; }
     public int CategoriasDisponiveis { get; init; }
+
+    /// <summary>"Boa noite, Rafael." ou, sem perfil, só "Boa noite.".</summary>
+    public string Saudacao { get; init; } = "";
 
     /// <summary>A edição de hoje, pronta ou falha. Null se ainda não saiu.</summary>
     public Jornal.Core.Geracao.ResumoDaEdicao? EdicaoDeHoje { get; init; }
 
     /// <summary>A última edição pronta, mostrada quando a de hoje falha (RN09).</summary>
     public Jornal.Core.Geracao.ResumoDaEdicao? UltimaPronta { get; init; }
+
+    /// <summary>A edição do cartão principal: a de hoje, se está pronta, ou a última pronta.</summary>
+    public Jornal.Core.Geracao.ResumoDaEdicao? Mostrada { get; init; }
+
+    /// <summary>As primeiras matérias publicadas da edição mostrada, na ordem do jornal.</summary>
+    public IReadOnlyList<MateriaNaCapa> Materias { get; init; } = [];
+
+    /// <summary>Quantas matérias publicadas ficaram fora da lista do cartão.</summary>
+    public int MateriasForaDaLista { get; init; }
+
+    public int MinutosDeLeitura { get; init; }
+
+    /// <summary>"Amanhã, 06:30" ou "Hoje, 06:30".</summary>
+    public string ProximaEdicao { get; init; } = "";
+
+    /// <summary>"daqui a 6 h 49 min".</summary>
+    public string ProximaEdicaoEm { get; init; } = "";
+
+    /// <summary>A linha de fim da página: "Até amanhã às 06:30.".</summary>
+    public string Despedida { get; init; } = "";
+
+    public IReadOnlyList<string> CategoriasDoPerfil { get; init; } = [];
+    public IReadOnlyList<EdicaoAnterior> Anteriores { get; init; } = [];
 }
+
+/// <summary>Uma linha da lista de matérias no cartão da edição.</summary>
+public record MateriaNaCapa(string Titulo, string Secao, string Fontes);
+
+/// <summary>Uma linha de "Edições anteriores".</summary>
+public record EdicaoAnterior(int Numero, string Dia, int Materias, bool Avaliada);

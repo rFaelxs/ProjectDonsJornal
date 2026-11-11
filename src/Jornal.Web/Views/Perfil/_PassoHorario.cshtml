@@ -1,15 +1,15 @@
 @model OnboardingViewModel
 
-<h2 class="h5">Quando sua edição sai?</h2>
-<p class="text-secondary">
+<h2 class="formulario-titulo">Quando sua edição sai?</h2>
+<p class="texto-apoio">
     O ciclo começa neste horário (fuso de Brasília) e o PDF fica pronto alguns minutos depois.
 </p>
-<div class="col-md-3">
+<div class="campo-curto">
     <input class="form-control" type="time" name="Horario" value="@Model.Estado.Horario.ToString("HH\\:mm")" required />
 </div>
 
-<h3 class="h6 mt-4">Resumo</h3>
-<ul class="small">
+<p class="rotulo mt-4">Resumo</p>
+<ul class="lista-resumo">
     <li>Apelido: @Model.Estado.Apelido</li>
     <li>Categorias: @string.Join(", ", Model.Estado.Categorias.Select(c => Model.NomeDaCategoria(c.CategoriaId)))</li>
     <li>Temas: @(Model.Estado.Temas.Count == 0 ? "nenhum" : string.Join(", ", Model.Estado.Temas.Select(t => t.Texto)))</li>

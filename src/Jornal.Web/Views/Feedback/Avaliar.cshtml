@@ -3,11 +3,15 @@
 @{
     ViewData["Title"] = $"Avaliar a edição nº {Model.Numero}";
     var e = Model.Existente;
-    var opcoes = new[] { (AvaliacaoSecao.Gostei, "👍", "Gostei"), (AvaliacaoSecao.Neutro, "😐", "Neutro"), (AvaliacaoSecao.NaoGostei, "👎", "Não gostei") };
+    var opcoes = new[] { (AvaliacaoSecao.Gostei, "Gostei"), (AvaliacaoSecao.Neutro, "Neutro"), (AvaliacaoSecao.NaoGostei, "Não gostei") };
 }
 
-<a asp-controller="Edicoes" asp-action="Ver" asp-route-numero="@Model.Numero" class="link-nav">← Voltar à edição</a>
-<h1 class="titulo mt-2">Avaliar a edição nº @Model.Numero <span class="text-secondary h5">de @Model.DataDaEdicao</span></h1>
+<a asp-controller="Edicoes" asp-action="Ver" asp-route-numero="@Model.Numero" class="voltar">← Voltar à edição</a>
+
+<header class="topo">
+    <h1>Como foi a edição nº @Model.Numero?</h1>
+    <p>Edição de @Model.DataDaEdicao. Nada muda no seu perfil sem a sua confirmação.</p>
+</header>
 
 @if (Model.Erro is not null)
 {
@@ -16,54 +20,59 @@
 
 @if (e is { Editavel: false })
 {
-    <div class="alert alert-secondary">Esta avaliação já não pode ser alterada (a próxima edição foi gerada ou ajustes dela foram confirmados).</div>
+    <div class="alert alert-secondary">Esta avaliação já não pode ser alterada: a próxima edição foi gerada ou ajustes dela foram confirmados.</div>
 }
 
-<form method="post" class="col-lg-8">
-    <fieldset class="mb-4">
-        <legend class="h6">Nota <span class="text-danger">*</span></legend>
-        <div class="d-flex gap-2 flex-wrap">
+<form method="post" class="cartao formulario">
+    <fieldset class="bloco">
+        <legend class="rotulo">Nota <span class="rotulo-nota">obrigatória</span></legend>
+        <div class="pilulas">
             @for (var n = 1; n <= 5; n++)
             {
-                <input type="radio" class="btn-check" name="Nota" id="nota-@n" value="@n" checked="@(e?.Nota == n)" required />
-                <label class="btn btn-outline-secondary" for="nota-@n">@(new string('★', n))</label>
+                <input type="radio" class="btn-check" name="Nota" id="nota-@n" value="@n" checked="@((e?.Nota ?? Model.NotaInicial) == n)" required />
+                <label class="pilula" for="nota-@n" title="@n @(n == 1 ? "estrela" : "estrelas")">@(new string('★', n))</label>
             }
         </div>
     </fieldset>
 
     @if (Model.SecoesDaEdicao.Count > 0)
     {
-        <fieldset class="mb-4">
-            <legend class="h6">Cada seção <span class="text-secondary small">(opcional)</span></legend>
-            @foreach (var (secao, indice) in Model.SecoesDaEdicao.Select((s, i) => (s, i)))
-            {
-                var atual = e is not null && e.Secoes.TryGetValue(secao, out var v) ? v : (AvaliacaoSecao?)null;
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
-                    <span>@secao</span>
-                    <div class="btn-group" role="group">
-                        @foreach (var (valor, emoji, rotulo) in opcoes)
-                        {
-                            var id = $"secao-{indice}-{valor}";
-                            <input type="radio" class="btn-check" name="Secoes[@secao]" id="@id" value="@valor" checked="@(atual == valor)" />
-                            <label class="btn btn-sm btn-outline-secondary" for="@id" title="@rotulo">@emoji</label>
-                        }
-                    </div>
-                </div>
-            }
+        <fieldset class="bloco">
+            <legend class="rotulo">Cada seção <span class="rotulo-nota">opcional</span></legend>
+            <ul class="lista-linhas">
+                @foreach (var (secao, indice) in Model.SecoesDaEdicao.Select((s, i) => (s, i)))
+                {
+                    var atual = e is not null && e.Secoes.TryGetValue(secao, out var v) ? v : (AvaliacaoSecao?)null;
+                    <li>
+                        <span class="lista-linhas-titulo">@secao</span>
+                        <span class="pilulas" role="group" aria-label="@secao">
+                            @foreach (var (valor, rotulo) in opcoes)
+                            {
+                                var id = $"secao-{indice}-{valor}";
+                                <input type="radio" class="btn-check" name="Secoes[@secao]" id="@id" value="@valor" checked="@(atual == valor)" />
+                                <label class="pilula pilula-pequena" for="@id">@rotulo</label>
+                            }
+                        </span>
+                    </li>
+                }
+            </ul>
         </fieldset>
     }
 
-    <div class="mb-3">
-        <label class="form-label" for="Comentario">O que melhorar, o que sobrou, o que faltou?</label>
+    <div class="bloco">
+        <label class="rotulo" for="Comentario">O que sobrou, o que faltou?</label>
         <textarea class="form-control" id="Comentario" name="Comentario" rows="4" maxlength="4000"
-                  placeholder="Ex.: menos futebol, mais cibersegurança">@e?.Comentario</textarea>
-        <div class="form-text">O sistema transforma isso em mudanças no seu perfil, e você confirma antes de valer.</div>
+                  placeholder="Ex.: menos futebol, mais cibersegurança" autofocus="@(Model.ComentarioInicial is not null)">@(e?.Comentario ?? Model.ComentarioInicial)</textarea>
+        <p class="cartao-nota mt-2 mb-0">O sistema transforma isso em mudanças no seu perfil, e você confirma antes de valer.</p>
     </div>
 
-    <div class="mb-4">
-        <label class="form-label" for="NovoTopico">Quero ver amanhã…</label>
-        <input class="form-control" id="NovoTopico" name="NovoTopico" maxlength="200" value="@e?.NovoTopico" placeholder="um assunto novo (opcional)" />
+    <div class="bloco">
+        <label class="rotulo" for="NovoTopico">Quero ver amanhã <span class="rotulo-nota">opcional</span></label>
+        <input class="form-control" id="NovoTopico" name="NovoTopico" maxlength="200" value="@e?.NovoTopico" placeholder="um assunto novo" />
     </div>
 
-    <button class="btn btn-primary" type="submit">Enviar avaliação</button>
+    <div class="capa-acoes">
+        <button class="btn btn-primary" type="submit">Enviar avaliação</button>
+        <a class="btn btn-neutro" asp-controller="Edicoes" asp-action="Ver" asp-route-numero="@Model.Numero">Cancelar</a>
+    </div>
 </form>

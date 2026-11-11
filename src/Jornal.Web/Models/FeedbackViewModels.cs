@@ -21,6 +21,13 @@ public class AvaliarViewModel
     public required string DataDaEdicao { get; init; }
     public required IReadOnlyList<string> SecoesDaEdicao { get; init; }
     public AvaliacaoRegistrada? Existente { get; init; }
+
+    /// <summary>A nota já marcada quando o leitor chega pelo atalho "Estava bom".</summary>
+    public int? NotaInicial { get; init; }
+
+    /// <summary>O começo do comentário quando o leitor chega por "Sobrou algo" ou "Faltou algo".</summary>
+    public string? ComentarioInicial { get; init; }
+
     public string? Erro { get; init; }
 }
 

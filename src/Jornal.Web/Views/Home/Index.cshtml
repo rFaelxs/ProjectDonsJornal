@@ -3,20 +3,20 @@
 @{
     ViewData["Title"] = "Início";
     var hoje = Model.EdicaoDeHoje;
+    var mostrada = Model.Mostrada;
 }
 
-<section class="col-lg-8">
-    <h1 class="titulo">Um jornal com começo, meio e fim.</h1>
-    <p class="lead">
-        Todo dia, de 1 a 2 páginas A4 montadas a partir dos seus interesses. Cada matéria cita a
-        fonte, e o jornal termina numa marca de fim.
-    </p>
+<div class="capa">
+    <header class="capa-saudacao">
+        <h1>@Model.Saudacao</h1>
+        <p>Um jornal com começo, meio e fim — de 1 a 2 páginas, com fonte em cada matéria.</p>
+    </header>
 
     @if (Model.Perfil is { } perfil)
     {
         @if (hoje is { Status: StatusEdicao.Falhou })
         {
-            <div class="alert alert-warning mt-4">
+            <div class="alert alert-warning">
                 Não foi possível gerar a edição de hoje.
                 @if (Model.UltimaPronta is { } ultima)
                 {
@@ -25,55 +25,190 @@
             </div>
         }
 
-        var mostrar = hoje is { Status: StatusEdicao.Pronta } ? hoje : Model.UltimaPronta;
-
-        <div class="card mt-4">
-            <div class="card-body">
+        <div class="capa-grade">
+            <section class="cartao capa-edicao">
                 @if (hoje is { Status: StatusEdicao.Pronta })
                 {
-                    <h2 class="h5">A edição de hoje está pronta</h2>
+                    <p class="rotulo rotulo-destaque">A edição de hoje está pronta</p>
+                }
+                else if (hoje is { Status: StatusEdicao.Gerando })
+                {
+                    <p class="rotulo rotulo-destaque">A edição de hoje está sendo gerada…</p>
                 }
                 else if (hoje is null)
                 {
-                    <h2 class="h5">A edição de hoje sai às @perfil.Horario.ToString("HH:mm")</h2>
+                    <p class="rotulo rotulo-destaque">A edição de hoje sai às @perfil.Horario.ToString("HH:mm")</p>
                 }
-                else if (hoje.Status == StatusEdicao.Gerando)
+                else
                 {
-                    <h2 class="h5">A edição de hoje está sendo gerada…</h2>
+                    <p class="rotulo rotulo-destaque">A última edição pronta</p>
                 }
 
-                @if (mostrar is not null)
+                @if (mostrada is not null)
                 {
-                    <p class="mb-2">
-                        Edição nº @mostrar.Numero de @mostrar.DataRef.ToString("dd/MM") ·
-                        @mostrar.MateriasPublicadas matérias · @mostrar.Paginas página(s)
+                    <h2 class="capa-edicao-nome">Edição nº @mostrada.Numero</h2>
+                    <p class="capa-meta">
+                        @mostrada.DataRef.ToString("dd/MM/yyyy") ·
+                        @mostrada.MateriasPublicadas @(mostrada.MateriasPublicadas == 1 ? "matéria" : "matérias") ·
+                        @mostrada.Paginas @(mostrada.Paginas == 1 ? "página" : "páginas") ·
+                        cerca de @Model.MinutosDeLeitura min de leitura
                     </p>
-                    <a class="btn btn-primary" asp-controller="Edicoes" asp-action="Pdf" asp-route-numero="@mostrar.Numero">Baixar PDF</a>
-                    <a class="btn btn-outline-primary" asp-controller="Edicoes" asp-action="Ver" asp-route-numero="@mostrar.Numero">Ler aqui</a>
+
+                    <ol class="capa-materias">
+                        @foreach (var (materia, posicao) in Model.Materias.Select((m, i) => (m, i + 1)))
+                        {
+                            <li>
+                                <span class="capa-materia-numero">@posicao</span>
+                                <div>
+                                    <p class="capa-materia-titulo">@materia.Titulo</p>
+                                    <p class="capa-materia-meta">@(materia.Fontes.Length > 0 ? $"{materia.Secao} · Fonte: {materia.Fontes}" : materia.Secao)</p>
+                                </div>
+                            </li>
+                        }
+                    </ol>
+
+                    @if (Model.MateriasForaDaLista > 0)
+                    {
+                        <p class="capa-mais">
+                            E mais @Model.MateriasForaDaLista @(Model.MateriasForaDaLista == 1 ? "matéria" : "matérias") na edição.
+                        </p>
+                    }
                 }
 
-                @if (hoje is null || hoje.Status == StatusEdicao.Falhou)
+                <div class="capa-acoes">
+                    @if (mostrada is not null)
+                    {
+                        <a class="btn btn-primary" asp-controller="Edicoes" asp-action="Ver" asp-route-numero="@mostrada.Numero">Ler a edição</a>
+                        <a class="btn btn-neutro" asp-controller="Edicoes" asp-action="Pdf" asp-route-numero="@mostrada.Numero">
+                            <partial name="_IconeBaixar" />
+                            Baixar PDF
+                        </a>
+                    }
+
+                    @if (hoje is null || hoje.Status == StatusEdicao.Falhou)
+                    {
+                        <form method="post" asp-controller="Edicoes" asp-action="Gerar">
+                            <input type="hidden" name="refazer" value="@(hoje is not null ? "true" : "false")" />
+                            <button class="btn btn-neutro" type="submit"
+                                    onclick="this.disabled=true;this.textContent='Gerando…';this.form.submit();">Gerar agora</button>
+                        </form>
+                    }
+                </div>
+            </section>
+
+            <aside class="capa-lateral">
+                <section class="cartao cartao-lateral">
+                    <p class="rotulo">Próxima edição</p>
+                    <p class="cartao-destaque">@Model.ProximaEdicao</p>
+                    <p class="cartao-nota">@Model.ProximaEdicaoEm · horário de Brasília</p>
+                    <a class="btn btn-primary" asp-controller="Perfil" asp-action="Editar" asp-route-passo="Horario">Alterar horário</a>
+                </section>
+
+                @if (mostrada is not null)
                 {
-                    <form method="post" asp-controller="Edicoes" asp-action="Gerar" class="d-inline">
-                        <input type="hidden" name="refazer" value="@(hoje is not null ? "true" : "false")" />
-                        <button class="btn btn-outline-secondary" type="submit"
-                                onclick="this.disabled=true;this.textContent='Gerando…';this.form.submit();">Gerar agora</button>
-                    </form>
+                    <section class="cartao cartao-lateral">
+                        <p class="rotulo">Como foi a edição nº @mostrada.Numero?</p>
+                        @if (mostrada.Nota is { } nota)
+                        {
+                            <p class="cartao-nota">Você deu @nota @(nota == 1 ? "estrela" : "estrelas") a esta edição.</p>
+                            <a class="btn btn-primary" asp-controller="Feedback" asp-action="Historico">Ver o histórico</a>
+                        }
+                        else
+                        {
+                            <p class="cartao-nota">O perfil só muda depois que você confirma.</p>
+                            <div class="pilulas">
+                                <a class="pilula" asp-controller="Feedback" asp-action="Avaliar" asp-route-numero="@mostrada.Numero" asp-route-sobre="sobrou">Sobrou algo</a>
+                                <a class="pilula" asp-controller="Feedback" asp-action="Avaliar" asp-route-numero="@mostrada.Numero" asp-route-sobre="faltou">Faltou algo</a>
+                                <a class="pilula" asp-controller="Feedback" asp-action="Avaliar" asp-route-numero="@mostrada.Numero" asp-route-sobre="bom">Estava bom</a>
+                            </div>
+                        }
+                    </section>
                 }
-            </div>
+
+                <section class="cartao cartao-lateral">
+                    <p class="rotulo">Seu perfil · versão @perfil.Versao</p>
+                    <div class="etiquetas">
+                        @foreach (var categoria in Model.CategoriasDoPerfil)
+                        {
+                            <span class="etiqueta">@categoria</span>
+                        }
+                    </div>
+                    <p class="cartao-nota">+ @perfil.Temas.Count @(perfil.Temas.Count == 1 ? "tema acompanhado" : "temas acompanhados")</p>
+                    <a class="btn btn-primary" asp-controller="Perfil" asp-action="Editar">Editar perfil</a>
+                </section>
+            </aside>
         </div>
 
-        <p class="small text-secondary mt-3">
-            Perfil de @perfil.Apelido · versão @perfil.Versao · @perfil.Categorias.Count categorias ·
-            @perfil.Temas.Count temas · <a asp-controller="Perfil" asp-action="Index">ver perfil</a>
-        </p>
+        @if (Model.Anteriores.Count > 0)
+        {
+            <section class="capa-anteriores">
+                <header>
+                    <h2>Edições anteriores</h2>
+                    <a class="btn btn-primary" asp-controller="Edicoes" asp-action="Index">Ver todas</a>
+                </header>
+                <ul>
+                    @foreach (var anterior in Model.Anteriores)
+                    {
+                        <li>
+                            <a asp-controller="Edicoes" asp-action="Ver" asp-route-numero="@anterior.Numero">Edição nº @anterior.Numero · @anterior.Dia</a>
+                            <span>@anterior.Materias @(anterior.Materias == 1 ? "matéria" : "matérias") · @(anterior.Avaliada ? "avaliada" : "sem avaliação")</span>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+
+        <p class="capa-fim"><span class="capa-fim-marca" aria-hidden="true"></span>Fim. @Model.Despedida</p>
     }
     else
     {
-        <p class="mt-4">
-            Há @Model.CategoriasDisponiveis categorias com fontes ativas. Escolha 4, conte o que quer
-            acompanhar e defina o horário da sua edição.
-        </p>
-        <a class="btn btn-primary btn-lg" asp-controller="Perfil" asp-action="Novo">Montar meu perfil</a>
+        <div class="capa-grade">
+            <section class="cartao capa-edicao">
+                <p class="rotulo rotulo-destaque">Comece por aqui</p>
+                <h2 class="capa-edicao-nome">Monte o seu jornal</h2>
+                <p class="capa-meta">Leva poucos minutos. Há @Model.CategoriasDisponiveis categorias com fontes ativas.</p>
+
+                <ol class="capa-materias">
+                    <li>
+                        <span class="capa-materia-numero">1</span>
+                        <div>
+                            <p class="capa-materia-titulo">Conte seus interesses</p>
+                            <p class="capa-materia-meta">Escolha 4 categorias e escreva, com as suas palavras, o que quer acompanhar.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="capa-materia-numero">2</span>
+                        <div>
+                            <p class="capa-materia-titulo">Receba no seu horário</p>
+                            <p class="capa-materia-meta">Todo dia sai uma edição em PDF com as notícias das últimas 24 horas.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="capa-materia-numero">3</span>
+                        <div>
+                            <p class="capa-materia-titulo">Ajuste com a sua opinião</p>
+                            <p class="capa-materia-meta">Avalie a edição. O sistema propõe mudanças no perfil, e você confirma antes de valer.</p>
+                        </div>
+                    </li>
+                </ol>
+
+                <div class="capa-acoes">
+                    <a class="btn btn-primary" asp-controller="Perfil" asp-action="Novo">Montar meu jornal</a>
+                </div>
+            </section>
+
+            <aside class="capa-lateral">
+                <section class="cartao cartao-lateral">
+                    <p class="rotulo">Com fonte</p>
+                    <p class="cartao-destaque">Nada inventado</p>
+                    <p class="cartao-nota">Cada matéria cita o veículo. O que não se sustenta nas fontes fica de fora da edição.</p>
+                </section>
+                <section class="cartao cartao-lateral">
+                    <p class="rotulo">Com fim</p>
+                    <p class="cartao-destaque">1 a 2 páginas</p>
+                    <p class="cartao-nota">Em vez da rolagem infinita, um jornal que termina.</p>
+                </section>
+            </aside>
+        </div>
     }
-</section>
+</div>

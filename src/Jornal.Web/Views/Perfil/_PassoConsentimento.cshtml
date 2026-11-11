@@ -1,6 +1,6 @@
 @model OnboardingViewModel
 
-<h2 class="h5">Antes de começar</h2>
+<h2 class="formulario-titulo">Antes de começar</h2>
 <p>
     Este é um projeto acadêmico. Para montar seu jornal guardamos só um <strong>apelido</strong>,
     os interesses que você escolher e as avaliações das edições. Nenhum nome, e-mail ou dado
@@ -8,8 +8,8 @@
     apagados a qualquer momento.
 </p>
 
-<div class="mb-3 col-md-6">
-    <label class="form-label" for="Apelido">Apelido</label>
+<div class="mb-3 campo-medio">
+    <label class="rotulo" for="Apelido">Apelido</label>
     <input class="form-control" id="Apelido" name="Apelido" value="@Model.Estado.Apelido" maxlength="60" autocomplete="off" required />
 </div>
 

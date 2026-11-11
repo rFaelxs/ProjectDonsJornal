@@ -1,5 +1,11 @@
 @{
     ViewData["Title"] = "Não encontrado";
 }
-<h1 class="titulo">Página não encontrada.</h1>
-<a asp-controller="Home" asp-action="Index">Voltar ao início</a>
+
+<header class="topo">
+    <h1>Página não encontrada.</h1>
+    <p>O endereço pode ter mudado, ou a edição que você procura não existe neste perfil.</p>
+    <div class="topo-acoes">
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Voltar ao início</a>
+    </div>
+</header>

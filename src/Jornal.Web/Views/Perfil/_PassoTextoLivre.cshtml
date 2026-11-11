@@ -1,10 +1,10 @@
 @model OnboardingViewModel
 
-<h2 class="h5">O que você quer acompanhar?</h2>
-<p class="text-secondary">
+<h2 class="formulario-titulo">O que você quer acompanhar?</h2>
+<p class="texto-apoio">
     Escreva do seu jeito. O sistema separa os temas e você revisa no próximo passo. É opcional:
     dá para ficar só com as categorias.
 </p>
 <textarea class="form-control" name="TextoLivre" rows="5" maxlength="4000"
           placeholder="Quero acompanhar o concurso do Banco Central, novidades do .NET e como anda a reforma tributária.">@Model.Estado.TextoLivre</textarea>
-<p class="small text-secondary mt-2">A separação usa o modelo de linguagem local. Em computador sem GPU pode levar alguns minutos.</p>
+<p class="cartao-nota mt-2 mb-0">A separação usa o modelo de linguagem local. Em computador sem GPU pode levar alguns minutos.</p>

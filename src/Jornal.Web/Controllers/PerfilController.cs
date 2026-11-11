@@ -41,9 +41,12 @@ public class PerfilController(
     public async Task<IActionResult> Novo(CancellationToken ct) =>
         await Exibir(PassoOnboarding.Consentimento, new EstadoOnboarding(), ct);
 
-    /// <summary>Abre o assistente no passo 2 com o perfil atual preenchido.</summary>
+    /// <summary>
+    /// Abre o assistente no passo 2 com o perfil atual preenchido. Com <c>?passo=Horario</c>, vai
+    /// direto ao horário: é o atalho "Alterar horário" da página inicial.
+    /// </summary>
     [HttpGet("editar")]
-    public async Task<IActionResult> Editar(CancellationToken ct)
+    public async Task<IActionResult> Editar([FromQuery] PassoOnboarding? passo, CancellationToken ct)
     {
         var perfil = await PerfilDoNavegadorAsync(ct);
         if (perfil is null) return RedirectToAction(nameof(Novo));
@@ -61,7 +64,7 @@ public class PerfilController(
             Horario = perfil.Horario
         };
 
-        return await Exibir(PassoOnboarding.Categorias, estado, ct);
+        return await Exibir(passo == PassoOnboarding.Horario ? PassoOnboarding.Horario : PassoOnboarding.Categorias, estado, ct);
     }
 
     /// <summary>Recebe um passo, valida, e mostra o próximo (ou o anterior, ao voltar).</summary>
