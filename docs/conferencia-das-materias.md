@@ -3,9 +3,10 @@
 O critério da [spec 06](specs/06-geracao-da-edicao.md): "Avaliação manual, numa amostra de 20 matérias
 reais: nenhuma com fato inventado."
 
-**Situação em 05/12/2026: não atendido.** Na rodada 5, a primeira com 20 matérias ou mais, 5 de 23
-matérias redigidas pelo LLM nas edições reais de 23 e 24/11 tinham um fato errado (22%). Com os
-prompts v2, na rodada 3, eram 7 de 14 (50%). Das 15 matérias breves, 1 errou; das 8 com texto, 4.
+**Situação em 05/12/2026: não atendido, e fica como limitação conhecida do projeto.** Na rodada 5,
+a primeira com 20 matérias ou mais, 5 de 23 matérias redigidas pelo LLM nas edições reais de 23 e
+24/11 tinham um fato errado (22%). Com os prompts v2, na rodada 3, eram 7 de 14 (50%). Das 15
+matérias breves, 1 errou; das 8 com texto, 4. O que falta para o critério passar está no fim.
 
 ## Método
 
@@ -192,3 +193,17 @@ O mesmo trecho do Focus saiu certo numa edição e errado na outra, no mesmo dia
 determinístico, e uma nova regra no prompt reduz a chance, mas não a zera. Para o critério passar, o
 título precisa de uma conferência que não dependa do mesmo modelo, ou de um modelo diferente no
 verificador (a correção ainda não feita da tabela acima).
+
+## Decisão de 05/12/2026
+
+O projeto fecha com o CA-06.6 como limitação conhecida, medida e explicada aqui. Ficam como próximos
+passos:
+
+1. **Conferir o título à parte.** Uma chamada curta compara o título e a linha fina com a manchete da
+   fonte, só no modo (pode × fez, projeção × número) e em quem faz e quem recebe. Pegaria os quatro
+   ✗ de título da rodada 5; o da PRF, que está no texto, não.
+2. **Verificar com outro modelo.** Precisa liberar um segundo modelo no projeto do Groq.
+3. **Medir de novo com 20 matérias**, pelas edições reais ou pelo `jornal gerar --ensaio`.
+
+Enquanto isso, o leitor tem duas proteções: cada matéria cita a fonte com o link, e a matéria breve,
+que é a maioria quando a base é curta, errou 1 vez em 15.

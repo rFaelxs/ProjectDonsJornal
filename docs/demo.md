@@ -51,7 +51,9 @@ está na seção de Esportes: prioridade 1 abre 1 assunto em vez de 2 (regra em
 seguinte, como manda o RN10. Se o tema já existir no perfil, o sistema não o propõe de novo.
 
 **Fechamento.** Em `/edicoes/N`, a seção "ficaram de fora" lista o que o verificador ou o limite de
-páginas cortou e o motivo. É a prova do RN01: o sistema prefere omitir a inventar.
+páginas cortou e o motivo. É a prova do RN01: o sistema prefere omitir a inventar. A limitação que fica é a
+do CA-06.6: na [conferência](conferencia-das-materias.md) das edições de 23 e 24/11, 5 de 23
+matérias tinham um fato errado, quase todos no título (eram 7 de 14 com os prompts v2).
 
 ## Plano B
 
