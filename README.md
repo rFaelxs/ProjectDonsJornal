@@ -107,7 +107,7 @@ docker exec -i jornal-postgres pg_restore -U jornal -d jornal --clean < data/dem
 | M4 | Prompts v1 a v3, redator + verificador, modo extrativo sem LLM | ✅ com uma limitação conhecida: o CA-06.6 não passa, 5 de 23 matérias com fato errado nas edições de 23 e 24/11, contra 7 de 14 com os prompts v2 ([conferência](docs/conferencia-das-materias.md)) |
 | M5 | PDF A4, ciclo agendado, página `/edicoes` | ✅ (falta o teste de impressão, CA-07.5) |
 | M6 | Feedback, interpretação, confirmação, histórico | ✅ (interpretador por regras sem LLM; com o chat, o LLM assume) |
-| M7 | Demo ensaiada, comparação com e sem RAG, plano B | ◐ roteiro em [`docs/demo.md`](docs/demo.md), `comparar-rag` e plano B prontos; falta ensaiar com o chat e gravar o vídeo |
+| M7 | Demo ensaiada, comparação com e sem RAG, plano B | ✅ ensaio técnico em 05/12 com o chat, do começo ao fim do [roteiro](docs/demo.md); plano B renovado (falta só gravar o vídeo narrado) |
 
 O caminho crítico é o **M2 cedo**: sem dias de acervo acumulado não existe demonstração de
 conteúdos relacionados (RF21).
