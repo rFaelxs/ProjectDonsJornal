@@ -12,6 +12,7 @@ plano B para quando algo falhar. O desenho do roteiro está na [spec 09](specs/0
 | Chave do chat | `dotnet user-secrets set "Jornal:Ai:Chat:ApiKey" "<chave>" --project src/Jornal.Web` | `jornal status --chat` responde em poucos segundos |
 | Modelo liberado no Groq | Em console.groq.com, Settings → Project → Limits, a lista "Allowed Models" precisa incluir `openai/gpt-oss-120b` | `status --chat` sem HTTP 403 `model_permission_blocked_project` |
 | Perfil da demo pronto | Onboarding em `/perfil/novo` com as 4 categorias da demo e 2 ou 3 temas | `jornal pauta --apelido demo` mostra uma pauta com material |
+| Perfil no ponto de partida | Em `/perfil/editar`, Esportes com prioridade 3. Cada ensaio do feedback deixa em 1 | No `jornal pauta --apelido demo`, as matérias de Esportes mostram "prioridade 3" |
 | Plano B gerado | Ver "Plano B" abaixo | Os arquivos existem em `data/demo/` |
 
 Dica de aquecimento: abra o site e rode `jornal comparar-rag --tema "vazamento de dados"` uma vez antes de
@@ -47,8 +48,11 @@ direita lista as fontes a partir do acervo, não do modelo.
 **Feedback → edição 2.** Dispare o `gerar` logo depois de confirmar o ajuste e siga para o
 fechamento enquanto ele roda; se passar de 5 minutos, abra o PDF do plano B. A diferença visível
 está na seção de Esportes: prioridade 1 abre 1 assunto em vez de 2 (regra em
-[spec 05](specs/05-recuperacao.md)). O tema novo ("cibersegurança") entra a partir da edição
-seguinte, como manda o RN10. Se o tema já existir no perfil, o sistema não o propõe de novo.
+[spec 05](specs/05-recuperacao.md)). Por isso o perfil precisa estar no ponto de partida: com
+Esportes já em 1, o validador recusa a mudança ("a prioridade não muda") e a tela não tem nada para
+confirmar. "cibersegurança" já é tema do perfil `demo`, com prioridade 5, então "mais
+cibersegurança" também não gera ajuste: a mudança visível é a de Esportes. Um tema que ainda não está
+no perfil entra a partir da edição seguinte, como manda o RN10.
 
 **Fechamento.** Em `/edicoes/N`, a seção "ficaram de fora" lista o que o verificador ou o limite de
 páginas cortou e o motivo. É a prova do RN01: o sistema prefere omitir a inventar. A limitação que fica é a
@@ -86,6 +90,7 @@ O sistema nunca deixa de gerar a edição por causa do chat:
 - [ ] `docker ps` com Postgres e Ollama saudáveis
 - [ ] `jornal status --chat` responde
 - [ ] `jornal pauta --apelido demo` tem material
+- [ ] Esportes com prioridade 3 no perfil `demo` (o ensaio deixa em 1)
 - [ ] Site aberto em `http://localhost:5204`, perfil `demo` carregado
 - [ ] PDFs do plano B em `data/demo/`
 - [ ] Vídeo do plano B à mão
