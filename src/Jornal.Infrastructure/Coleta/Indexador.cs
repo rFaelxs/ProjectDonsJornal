@@ -16,6 +16,11 @@ namespace Jornal.Infrastructure.Coleta;
 ///
 /// Idempotente: processa só itens sem trechos e sem <c>duplicata_de</c>, então rodar duas
 /// vezes não duplica nada.
+///
+/// Uma indexação por vez, entre processos: a coleta diária do Agendador do Windows e o ciclo
+/// do site podem coincidir, e os dois liam os mesmos pendentes; o segundo a gravar batia no
+/// índice único <c>(item_id, ordem)</c> e o ciclo do dia falhava. Um <c>pg_advisory_lock</c>
+/// faz o segundo esperar o primeiro e indexar só o que sobrou.
 /// </summary>
 public class Indexador(
     JornalDbContext db,
@@ -23,7 +28,48 @@ public class Indexador(
     IOptions<JornalOptions> options,
     ILogger<Indexador> log) : IIndexador
 {
+    /// <summary>Chave do <c>pg_advisory_lock</c> da indexação; vale para o banco inteiro.</summary>
+    private const long ChaveDaIndexacao = 4_042_000_014;
+
     public async Task<int> IndexarPendentesAsync(CancellationToken ct)
+    {
+        await db.Database.OpenConnectionAsync(ct);
+        try
+        {
+            await TravarAsync(ct);
+            try
+            {
+                return await IndexarAsync(ct);
+            }
+            finally
+            {
+                await db.Database.ExecuteSqlAsync(
+                    $"SELECT pg_advisory_unlock({ChaveDaIndexacao})", CancellationToken.None);
+            }
+        }
+        finally
+        {
+            await db.Database.CloseConnectionAsync();
+        }
+    }
+
+    /// <summary>
+    /// Tenta a trava sem esperar; se outro processo estiver indexando, avisa e espera por ele.
+    /// A trava é da sessão, por isso a conexão fica aberta até o <c>pg_advisory_unlock</c>.
+    /// </summary>
+    private async Task TravarAsync(CancellationToken ct)
+    {
+        var livre = await db.Database
+            .SqlQuery<bool>($"SELECT pg_try_advisory_lock({ChaveDaIndexacao}) AS \"Value\"")
+            .SingleAsync(ct);
+
+        if (livre) return;
+
+        log.LogInformation("Outra indexação está em andamento; esperando ela terminar.");
+        await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_lock({ChaveDaIndexacao})", ct);
+    }
+
+    private async Task<int> IndexarAsync(CancellationToken ct)
     {
         var opcoes = options.Value;
 

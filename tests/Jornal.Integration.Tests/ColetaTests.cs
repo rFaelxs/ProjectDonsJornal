@@ -267,6 +267,38 @@ public class ColetaTests(BancoFixture banco)
         (await conferencia.Trechos.CountAsync()).Should().Be(4);
     }
 
+    /// <summary>
+    /// A coleta diária do Agendador do Windows e o ciclo do site podem indexar ao mesmo tempo.
+    /// Em 05/12/2026 os dois leram os mesmos pendentes, o segundo bateu no índice único
+    /// (item_id, ordem) e a edição do dia ficou <c>falhou</c>.
+    /// </summary>
+    [Fact]
+    public async Task Dois_indexadores_ao_mesmo_tempo_nao_falham_nem_duplicam_trechos()
+    {
+        await banco.LimparCatalogoAsync();
+        using var servidor = new ServidorHttpFake();
+        await SemearFeedsAsync("concorrente", servidor.Rota("feed", FeedsFake.Rss(quantidade: 4)));
+
+        await using (var db = banco.CriarContexto())
+            await CriarColeta(db, CriarLeitor()).ColetarAsync(CancellationToken.None);
+
+        var atraso = TimeSpan.FromMilliseconds(500);
+
+        async Task<int> IndexarAsync()
+        {
+            await using var db = banco.CriarContexto();
+            return await CriarIndexador(db, new GeradorEmbeddingFake(atraso: atraso))
+                .IndexarPendentesAsync(CancellationToken.None);
+        }
+
+        var gravados = await Task.WhenAll(IndexarAsync(), IndexarAsync());
+
+        gravados.Sum().Should().Be(4, "cada item é indexado por um processo só");
+
+        await using var conferencia = banco.CriarContexto();
+        (await conferencia.Trechos.CountAsync()).Should().Be(4);
+    }
+
     [Fact]
     public async Task Trecho_guarda_os_metadados_desnormalizados_do_item()
     {

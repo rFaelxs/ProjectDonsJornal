@@ -71,6 +71,10 @@ Como só usamos título e resumo (RN02), o item é curto. A regra é:
 - Lotes de 32 textos para `IEmbeddingGenerator.GenerateAsync`.
 - Cada `trecho` guarda os metadados desnormalizados (`fonte`, `publicado_em`, `categoria_id`, RF14).
 - A indexação é idempotente: processa itens sem trechos e sem `duplicata_de`.
+- Uma indexação por vez no banco inteiro, com `pg_advisory_lock`: se a coleta diária do Agendador
+  do Windows e o ciclo do site coincidirem, o segundo espera o primeiro e indexa só o que sobrou.
+  Sem isso, os dois liam os mesmos pendentes, o segundo batia no índice único `(item_id, ordem)` e
+  a edição do dia ficava `falhou` (aconteceu em 05/12/2026).
 
 ## Acervo cumulativo (RF16)
 

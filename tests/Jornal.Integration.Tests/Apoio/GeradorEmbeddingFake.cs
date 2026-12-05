@@ -6,8 +6,11 @@ namespace Jornal.Integration.Tests.Apoio;
 /// Gera embeddings determinísticos a partir do hash do texto. Os testes precisam de
 /// vetores estáveis e de uma contagem de chamadas — é ela que prova a idempotência do
 /// seed (CA-02.1) sem depender do Ollama.
+///
+/// O <c>atraso</c> segura cada chamada, para os testes de concorrência: com ele, dois
+/// indexadores leem a mesma lista de pendentes antes de qualquer um gravar.
 /// </summary>
-public class GeradorEmbeddingFake(int dimensoes = 1024)
+public class GeradorEmbeddingFake(int dimensoes = 1024, TimeSpan atraso = default)
     : IEmbeddingGenerator<string, Embedding<float>>
 {
     /// <summary>Quantos textos passaram pelo gerador desde a criação.</summary>
@@ -16,7 +19,7 @@ public class GeradorEmbeddingFake(int dimensoes = 1024)
     /// <summary>Quantas vezes <see cref="GenerateAsync"/> foi chamado.</summary>
     public int Chamadas { get; private set; }
 
-    public Task<GeneratedEmbeddings<Embedding<float>>> GenerateAsync(
+    public async Task<GeneratedEmbeddings<Embedding<float>>> GenerateAsync(
         IEnumerable<string> values,
         EmbeddingGenerationOptions? options = null,
         CancellationToken cancellationToken = default)
@@ -25,10 +28,11 @@ public class GeradorEmbeddingFake(int dimensoes = 1024)
         Chamadas++;
         TextosGerados += textos.Count;
 
-        var resultado = new GeneratedEmbeddings<Embedding<float>>(
-            textos.Select(t => new Embedding<float>(VetorDeterministico(t))));
+        if (atraso > TimeSpan.Zero)
+            await Task.Delay(atraso, cancellationToken);
 
-        return Task.FromResult(resultado);
+        return new GeneratedEmbeddings<Embedding<float>>(
+            textos.Select(t => new Embedding<float>(VetorDeterministico(t))));
     }
 
     /// <summary>
