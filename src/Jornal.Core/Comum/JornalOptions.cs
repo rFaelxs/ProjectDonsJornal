@@ -161,8 +161,8 @@ public class EntregaOptions
 
 public class PromptsOptions
 {
-    public string Manchetes { get; set; } = "prompts/manchetes.v2.md";
-    public string Verificador { get; set; } = "prompts/verificador.v2.md";
+    public string Manchetes { get; set; } = "prompts/manchetes.v3.md";
+    public string Verificador { get; set; } = "prompts/verificador.v3.md";
     public string ExtrairTemas { get; set; } = "prompts/extrair-temas.v1.md";
     public string InterpretarFeedback { get; set; } = "prompts/interpretar-feedback.v1.md";
 }

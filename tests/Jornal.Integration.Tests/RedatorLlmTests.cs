@@ -70,7 +70,7 @@ public class RedatorLlmTests
 
         rascunho.Aprovadas.Should().ContainSingle().Which.Titulo.Should().StartWith("Ataque ao FGC");
         rascunho.Descartadas.Should().BeEmpty();
-        rascunho.PromptVersao.Should().Be("manchetes.v2");
+        rascunho.PromptVersao.Should().Be("manchetes.v3");
         verificador.Chamadas.Should().Be(1);
 
         var sistema = chat.Conversas[0].First(m => m.Role == ChatRole.System).Text;
@@ -170,6 +170,6 @@ public class RedatorLlmTests
 
         rascunho.Aprovadas.Should().ContainSingle();
         rascunho.ModeloChat.Should().EndWith("+ extrativo em 1");
-        rascunho.PromptVersao.Should().Be("manchetes.v2");
+        rascunho.PromptVersao.Should().Be("manchetes.v3");
     }
 }

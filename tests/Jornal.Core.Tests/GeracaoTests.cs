@@ -145,15 +145,17 @@ public class GeracaoTests
     }
 
     [Fact]
-    public void Prompts_v2_carregam_com_exemplos_e_versao()
+    public void Prompts_v3_carregam_com_exemplos_versao_e_as_regras_da_conferencia()
     {
-        var manchetes = ModeloDePrompt.Ler(LerPrompt("manchetes.v2.md"));
-        var verificador = ModeloDePrompt.Ler(LerPrompt("verificador.v2.md"));
+        var manchetes = ModeloDePrompt.Ler(LerPrompt("manchetes.v3.md"));
+        var verificador = ModeloDePrompt.Ler(LerPrompt("verificador.v3.md"));
 
-        manchetes.Versao.Should().Be(2);
-        verificador.Versao.Should().Be(2);
+        manchetes.Versao.Should().Be(3);
+        verificador.Versao.Should().Be(3);
         verificador.Exemplos.Should().Contain("\"evidencia\"");
         verificador.Usuario.Should().Contain("{{#trechos}}");
+        manchetes.SistemaComExemplos.Should().Contain("ex-presidente").And.Contain("críticas do setor");
+        verificador.SistemaComExemplos.Should().Contain("ex-presidente").And.Contain("como total");
     }
 
     /// <summary>Lê <c>prompts/{arquivo}</c> subindo da pasta do teste até a raiz do repositório (a do <c>Jornal.slnx</c>).</summary>

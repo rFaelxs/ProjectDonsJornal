@@ -104,7 +104,7 @@ docker exec -i jornal-postgres pg_restore -U jornal -d jornal --clean < data/dem
 | M1 | `catalogo.json` completo, `validar-feeds`, ≥ 2 feeds ativos por categoria da demo | ✅ |
 | M2 | `coletar` + indexação + dedup, coleta diária ligada | ✅ |
 | M3 | Onboarding web (MVC), `pauta`, calibração dos limiares | ✅ |
-| M4 | Prompts v1 e v2, redator + verificador, modo extrativo sem LLM | ◐ código e testes prontos; CA-06.6 ainda não passa: 7 de 14 matérias com fato errado na conferência de 07/11 ([conferência](docs/conferencia-das-materias.md)) |
+| M4 | Prompts v1 a v3, redator + verificador, modo extrativo sem LLM | ◐ código e testes prontos; CA-06.6 ainda não passa: 5 de 23 matérias com fato errado nas edições de 23 e 24/11, contra 7 de 14 com os prompts v2 ([conferência](docs/conferencia-das-materias.md)) |
 | M5 | PDF A4, ciclo agendado, página `/edicoes` | ✅ (falta o teste de impressão, CA-07.5) |
 | M6 | Feedback, interpretação, confirmação, histórico | ✅ (interpretador por regras sem LLM; com o chat, o LLM assume) |
 | M7 | Demo ensaiada, comparação com e sem RAG, plano B | ◐ roteiro em [`docs/demo.md`](docs/demo.md), `comparar-rag` e plano B prontos; falta ensaiar com o chat e gravar o vídeo |
@@ -145,6 +145,8 @@ dotnet run --project src/Jornal.Cli -- gerar --apelido demo
 dotnet run --project src/Jornal.Cli -- gerar --apelido demo --sem-coleta --refazer
 dotnet run --project src/Jornal.Cli -- gerar --apelido demo --data 2026-11-07
 dotnet run --project src/Jornal.Cli -- previa --apelido demo --numero 1   # cada página em PNG, ao lado do PDF
+dotnet run --project src/Jornal.Cli -- gerar --ensaio --apelido demo      # redige e verifica sem gravar; relatório em data/ensaios
+dotnet run --project src/Jornal.Cli -- limpar-acervo --simular            # legenda, chamada e rodapé que a coleta antiga deixou
 ```
 
 Sem a chave do chat, a edição sai no **modo extrativo**: manchete e começo do resumo de cada

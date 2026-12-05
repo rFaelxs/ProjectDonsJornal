@@ -71,7 +71,7 @@ public class RedatorLlm(
     {
         var base_ = assunto.Base.Concat(assunto.Par?.Base ?? []).ToList();
         var relacionados = assunto.Relacionados.Concat(assunto.Par?.Relacionados ?? []).ToList();
-        var profundidade = assunto.Tipo == TipoMateria.Sugestao ? Profundidade.Breve : assunto.Profundidade;
+        var profundidade = ProfundidadeDaRedacao.De(assunto);
 
         var usuario = ModeloDePrompt.Renderizar(modelo.Usuario, new Dictionary<string, object?>
         {

@@ -67,6 +67,10 @@ public static class ValidadorDeMateria
         else if (profundidade != Profundidade.Breve && texto.Length < LimitesDaMateria.TextoMinimo)
             problemas.Add($"o texto tem {texto.Length} caracteres; o mínimo é {LimitesDaMateria.TextoMinimo}");
 
+        foreach (var (nome, valor) in new[] { ("o título", m.Titulo), ("a linha fina", m.LinhaFina), ("o texto", m.Texto) })
+            if (FalaDoTrecho(valor) is { } expressao)
+                problemas.Add($"{nome} fala da fonte (\"{expressao}\") em vez de contar o fato; escreva o fato direto");
+
         if (formato == FormatoMateria.Duplo && Ocorrencias(m.Titulo ?? "", " + ") != 1)
             problemas.Add("manchete dupla: o título precisa ter exatamente um \" + \"");
 
@@ -81,6 +85,25 @@ public static class ValidadorDeMateria
             problemas.Add($"{nome} copia mais de {LimitesDaMateria.PalavrasCopiadasMaximo} palavras seguidas de um trecho; reescreva");
 
         return problemas;
+    }
+
+    /// <summary>
+    /// Expressões em que a matéria fala do material de apoio em vez do fato: "a matéria indica
+    /// que…". O prompt v3 proíbe, e o modelo escreveu assim mesmo (conferência do CA-06.6).
+    /// </summary>
+    private static readonly string[] ExpressoesSobreOTrecho =
+    [
+        "a materia indica", "a materia diz", "a materia informa", "a materia mostra", "segundo a materia",
+        "de acordo com a materia", "conforme a materia", "segundo o texto", "o texto diz", "o texto indica",
+        "o artigo indica", "o artigo diz", "o artigo informa", "o artigo mostra"
+    ];
+
+    /// <summary>A primeira expressão de <see cref="ExpressoesSobreOTrecho"/> que aparece, ou null.</summary>
+    public static string? FalaDoTrecho(string? texto)
+    {
+        if (string.IsNullOrWhiteSpace(texto)) return null;
+        var normalizado = $" {RegrasPerfil.Normalizar(texto)} ";
+        return ExpressoesSobreOTrecho.FirstOrDefault(e => normalizado.Contains($" {e} ", StringComparison.Ordinal));
     }
 
     /// <summary>True se o texto tem uma sequência de 13+ palavras igual a algum trecho (RN02).</summary>

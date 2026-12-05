@@ -19,11 +19,26 @@ isso é tudo o que estiver ativo.
 | Campo | Origem | Tratamento |
 |-------|--------|------------|
 | `titulo` | `item.Title` | Remove HTML, decodifica entidades e faz trim |
-| `resumo` | `item.Summary`, ou `content:encoded` se o summary vier vazio | Remove HTML e trunca em **600 caracteres** no fim de frase (RN02: nada de matéria inteira) |
+| `resumo` | `item.Summary`, ou `content:encoded` se o summary vier vazio | Remove HTML, tira o ruído da página (abaixo) e trunca em **600 caracteres** no fim de frase (RN02: nada de matéria inteira) |
 | `link` | `item.Links[0]` ou `item.Id` | Canonicaliza: minúsculas no host, sem `utm_*`, `fbclid` e `#fragment` |
 | `publicado_em` | `PublishDate`, ou `LastUpdatedTime`, ou o horário da coleta | Item sem data fica com a hora da coleta e um flag `data_estimada` |
 | `fonte` | `feed.nome_veiculo` | |
 | `categoria_id` | `feed.categoria_id` | Um veículo com feeds em várias categorias gera itens em cada uma, e a deduplicação resolve |
+
+**Ruído da página.** O feed traz junto com a notícia coisas que não são notícia, e o LLM as lia como
+fato (conferência do CA-06.6): a legenda de uma foto de arquivo virou anúncio em coletiva, e o
+"Melhores momentos" do vídeo virou avaliação do jogo. `LimpezaDoResumo` tira, antes do corte em 600:
+
+- legenda e crédito da foto de abertura do g1 ("Agentes do IBGE Reprodução O Instituto…") e
+  legendas com crédito de barra no meio do texto ("Divulgação/ABMAC");
+- nome de vídeo do ge ("Avaí 2 x 1 São Bernardo | Melhores momentos | 37ª rodada | Série B");
+- rodapés: "O post … apareceu primeiro em …", "Tem alguma sugestão de reportagem?",
+  "Initial plugin text";
+- chamadas para canal, rede e podcast ("✅ Clique aqui e siga o canal do ge no WhatsApp!").
+
+Na dúvida, o texto fica: apagar uma frase da notícia é pior do que manter uma chamada. O acervo
+coletado antes da limpeza passa por ela com `jornal limpar-acervo` (com `--simular`, só mostra o
+antes e o depois), que refaz os trechos e os embeddings dos itens que mudaram.
 
 Itens com mais de 7 dias na primeira coleta de um feed são ignorados, para não poluir a janela de 24h.
 O seed de acervo da demo usa outra rota (spec 09).

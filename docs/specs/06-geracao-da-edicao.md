@@ -16,7 +16,7 @@ com modelo local, permite refazer só a matéria que falhou e deixa a rastreabil
 
 ## Template de estilo (RF28, RN06)
 
-Arquivo `prompts/manchetes.v2.md`, carregado em tempo de execução. O caminho fica em
+Arquivo `prompts/manchetes.v3.md`, carregado em tempo de execução. O caminho fica em
 `Jornal:Prompts:Manchetes`, então trocar de estilo é trocar de arquivo, sem recompilar.
 
 Estrutura do arquivo:
@@ -56,6 +56,11 @@ marcas ou layout de publicações reais (RN06).
 **Profundidade** (vem do feedback, spec 08): `breve` = só título e linha fina; `normal` = 2 a 3 linhas;
 `detalhada` = 4 linhas e relacionados com uma frase cada.
 
+A base decide antes do perfil: se os trechos trazem menos de 250 caracteres além das manchetes, a
+matéria sai `breve`, qualquer que seja a preferência (`ProfundidadeDaRedacao`). Pedir texto a uma
+base só de manchete fazia o modelo completar com o que não estava nela (conferência do CA-06.6).
+O `jornal pauta` mostra quando isso acontece.
+
 ## Saída do redator (JSON estruturado)
 
 ```json
@@ -80,7 +85,7 @@ marcas ou layout de publicações reais (RN06).
 
 ## Verificador (RN01, RN05)
 
-Segunda chamada ao LLM, com `prompts/verificador.v2.md` e temperatura 0:
+Segunda chamada ao LLM, com `prompts/verificador.v3.md` e temperatura 0:
 
 > Dados os TRECHOS e a MATÉRIA, liste cada afirmação factual do título, da linha fina, do texto e dos
 > status. Para cada uma, diga `sustentada` ou `nao_sustentada`, com o ID do trecho que a sustenta.
@@ -150,6 +155,6 @@ a edição inteira sai assim; com o chat falhando numa matéria, só ela sai ass
 
 Implementação: `RedatorLlm` (redator com LLM, validação local, verificador e as novas tentativas
 desta spec), `VerificadorLlm`, `RedatorExtrativo`, `ValidadorDeMateria` e `MontadorDeEdicao`.
-Os exemplos few-shot de `prompts/manchetes.v2.md` e `prompts/verificador.v2.md` são originais, com fatos e veículos fictícios
+Os exemplos few-shot de `prompts/manchetes.v3.md` e `prompts/verificador.v3.md` são originais, com fatos e veículos fictícios
 (RN06). CA-06.1 a CA-06.5 têm teste automatizado; CA-06.6 (20 matérias reais sem fato
-inventado) ainda não passa: na conferência de 07/11, 7 de 14 matérias tinham um fato errado ([conferência](../conferencia-das-materias.md)).
+inventado) ainda não passa: nas edições reais de 23 e 24/11, com os prompts v3, 5 de 23 matérias tinham um fato errado, quase todos no título; com os prompts v2 eram 7 de 14 ([conferência](../conferencia-das-materias.md)).

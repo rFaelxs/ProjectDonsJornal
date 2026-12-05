@@ -51,9 +51,11 @@ try
         "validar-url" => await ComandoValidarUrl.ExecutarAsync(app.Services, args, ct),
 
         "coletar" => await ComandoColetar.ExecutarAsync(app.Services, argumentos, ct),
+        "limpar-acervo" => await ComandoLimparAcervo.ExecutarAsync(app.Services, argumentos, ct),
         "pauta" => await ComandoPauta.ExecutarAsync(app.Services, argumentos, ct),
         "calibrar" => await ComandoCalibrar.ExecutarAsync(app.Services, argumentos, ct),
         "regerar-temas" => await RegerarTemasAsync(app.Services, ct),
+        "gerar" when argumentos.TemFlag("ensaio") => await ComandoEnsaio.ExecutarAsync(app.Services, argumentos, ct),
         "gerar" => await ComandoGerar.ExecutarAsync(app.Services, argumentos, ct),
         "previa" => await ComandoPrevia.ExecutarAsync(app.Services, argumentos, ct),
         "comparar-rag" => await ComandoCompararRag.ExecutarAsync(app.Services, argumentos, ct),
@@ -77,12 +79,6 @@ static async Task<int> RegerarTemasAsync(IServiceProvider sp, CancellationToken 
     return 0;
 }
 
-static int NaoImplementado(string comando, string marco, string spec)
-{
-    Console.Error.WriteLine($"'{comando}' entra no marco {marco} ({spec}). Ainda não implementado.");
-    return 2;
-}
-
 static int Ajuda()
 {
     Console.WriteLine("""
@@ -101,6 +97,8 @@ static int Ajuda()
 
         Acervo (M2):
           coletar [--sem-indexar]             lê os feeds ativos, normaliza e indexa
+          limpar-acervo [--simular] [--amostra N]
+                                              tira legenda, chamada e rodapé dos itens antigos
 
         Perfil e recuperação (M3):
           pauta [--apelido x] [--data AAAA-MM-DD[THH:mm]]  imprime a pauta da edição
@@ -112,6 +110,8 @@ static int Ajuda()
         Edição (M4 e M5):
           gerar [--apelido x] [--data AAAA-MM-DD] [--sem-coleta] [--refazer]
                                               roda o ciclo e gera o PDF da edição
+          gerar --ensaio [--apelido x] [--data ...] [--saida arquivo.md]
+                                              redige e verifica sem gravar; relatório em data/ensaios
           previa [--apelido x] [--numero N] [--saida pasta] [--pdf]
                                               grava cada página em PNG; --pdf regrava o PDF
 

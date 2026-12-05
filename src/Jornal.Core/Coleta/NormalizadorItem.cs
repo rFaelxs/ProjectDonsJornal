@@ -71,7 +71,7 @@ public static partial class NormalizadorItem
     /// </summary>
     public static string Resumo(string? bruto)
     {
-        var texto = TextoPuro(bruto);
+        var texto = LimpezaDoResumo.Limpar(TextoPuro(bruto));
         if (texto.Length <= LimiteResumo) return texto;
 
         var janela = texto[..LimiteResumo];

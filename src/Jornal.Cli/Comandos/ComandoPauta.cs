@@ -46,7 +46,7 @@ public static class ComandoPauta
     }
 
     /// <summary>Sem hora, a referência é o horário do ciclo naquele dia, como no ciclo real.</summary>
-    private static bool TentarLerReferencia(string? valor, TimeOnly horario, TimeZoneInfo fuso, out DateTimeOffset agora)
+    public static bool TentarLerReferencia(string? valor, TimeOnly horario, TimeZoneInfo fuso, out DateTimeOffset agora)
     {
         agora = DateTimeOffset.UtcNow;
         if (string.IsNullOrWhiteSpace(valor)) return true;
@@ -105,7 +105,9 @@ public static class ComandoPauta
             _ => "matéria"
         };
 
-        Console.WriteLine($"{recuo}  [{rotulo}] score {a.Score:F3} = prioridade {a.Prioridade} × relevância {a.Relevancia:F3} · {a.NumeroDeFontes} fonte(s) · {a.Profundidade}");
+        var profundidade = Jornal.Core.Geracao.ProfundidadeDaRedacao.De(a);
+        var notaDeProfundidade = profundidade == a.Profundidade ? $"{a.Profundidade}" : $"{profundidade} (base curta; perfil pede {a.Profundidade})";
+        Console.WriteLine($"{recuo}  [{rotulo}] score {a.Score:F3} = prioridade {a.Prioridade} × relevância {a.Relevancia:F3} · {a.NumeroDeFontes} fonte(s) · {notaDeProfundidade}");
         foreach (var t in a.Base)
             Console.WriteLine($"{recuo}    {t.RefPrompt,-5} {t.Similaridade:F3}  {Data(t.PublicadoEm, fuso)}  {t.Fonte,-18} {Corta(t.Texto, 70)}");
         foreach (var t in a.Relacionados)

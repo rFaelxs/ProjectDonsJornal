@@ -73,8 +73,8 @@ ProjectDonsJornal/
 │  ├─ Jornal.Web/              # MVC: Controllers, Views, ViewModels (onboarding, perfil, edições, feedback) + host do agendador
 │  └─ Jornal.Cli/              # comandos: validar-feeds, coletar, gerar, seed, comparar-rag
 ├─ prompts/                    # templates de prompt versionados (RF28)
-│  ├─ manchetes.v2.md         # a v1 fica no repositório: cada edição grava a versão usada
-│  ├─ verificador.v2.md
+│  ├─ manchetes.v3.md         # v1 e v2 ficam no repositório: cada edição grava a versão usada
+│  ├─ verificador.v3.md
 │  ├─ extrair-temas.v1.md
 │  └─ interpretar-feedback.v1.md
 ├─ data/
@@ -129,7 +129,7 @@ Seção `Jornal` do `appsettings.json`. Os valores iniciais serão calibrados no
 | `Ai:Chat:TimeoutSegundos` / `Ai:Embedding:TimeoutSegundos` | 60 / 300 | Tempo máximo por chamada |
 | `Ai:Embedding:Model` | bge-m3 | |
 | `Entrega:Pasta` | `data/edicoes` | RF35 |
-| `Prompts:Manchetes` / `Verificador` | `prompts/manchetes.v2.md` / `prompts/verificador.v2.md` | RF28 |
+| `Prompts:Manchetes` / `Verificador` | `prompts/manchetes.v3.md` / `prompts/verificador.v3.md` | RF28 |
 
 ## Decisões em aberto: situação
 

@@ -3,8 +3,9 @@
 O critério da [spec 06](specs/06-geracao-da-edicao.md): "Avaliação manual, numa amostra de 20 matérias
 reais: nenhuma com fato inventado."
 
-**Situação em 07/11/2026: não atendido.** Na rodada 3, com a versão final dos prompts v2, 7 de 14
-matérias redigidas pelo LLM tinham um fato errado. As causas e as correções propostas estão no fim.
+**Situação em 05/12/2026: não atendido.** Na rodada 5, a primeira com 20 matérias ou mais, 5 de 23
+matérias redigidas pelo LLM nas edições reais de 23 e 24/11 tinham um fato errado (22%). Com os
+prompts v2, na rodada 3, eram 7 de 14 (50%). Das 15 matérias breves, 1 errou; das 8 com texto, 4.
 
 ## Método
 
@@ -95,14 +96,99 @@ detectado × ocorrido.
 O verificador aprovou as 14. Ele roda no mesmo modelo, com as mesmas falhas de leitura, e as regras
 do v2 não seguraram esses casos.
 
-## Correções propostas
+## Correções
 
-| Correção | Ataca | Como medir |
+| Correção | Ataca | Situação em 11/11 |
 |---|---|---|
-| Limpar o trecho antes do prompt: legenda e crédito de foto, nome de vídeo, "O post … apareceu primeiro em", "Initial plugin text", "Tem alguma sugestão de reportagem?" | 1 | Teste com os trechos reais desta rodada |
-| Base curta vira matéria breve (só título e linha fina), em vez de exigir texto | 2 | Nova amostra |
-| Regras no prompt: cargo e título da pessoa como estão no trecho; a opinião do colunista não vira fato | 3 e 4 | Nova amostra |
-| Verificar com outro modelo, que precisa ser liberado no Groq | todos | Nova amostra |
+| Limpar o resumo: legenda e crédito de foto, nome de vídeo, "O post … apareceu primeiro em", "Initial plugin text", "Tem alguma sugestão de reportagem?", chamadas para WhatsApp | 1 | Feita na coleta (`LimpezaDoResumo`, spec 04). `jornal limpar-acervo` limpou 1.181 itens antigos e refez 1.169 trechos |
+| Base curta vira matéria breve (só título e linha fina), em vez de exigir texto | 2 | Feita: menos de 250 caracteres além das manchetes (`ProfundidadeDaRedacao`, spec 06) |
+| Regras no prompt: cargo como está no trecho, quem faz e quem recebe, opinião continua opinião, total × parte | 3 e 4 | Feita nos prompts v3, com um exemplo de atribuição no verificador |
+| Recusar na validação local a matéria que fala da fonte ("a matéria indica que…") | estilo | Feita depois da rodada 4; "o artigo indica" entrou depois da rodada 5 |
+| Verificar com outro modelo, que precisa ser liberado no Groq | todos | Não feita |
 
-A próxima amostra precisa de 20 matérias redigidas. Para não refazer as edições da demo, o `gerar`
-pode ganhar um modo de ensaio, que redige e verifica sem gravar a edição.
+O `jornal gerar --ensaio` redige e verifica sem gravar a edição e grava um relatório com cada
+matéria ao lado dos trechos em `data/ensaios/`. É assim que a rodada 4 foi feita.
+
+## Rodada 4 · v3 · ensaio do perfil Rafael, 11/11
+
+Duas passadas sobre a mesma pauta. Na primeira, o título "Goiás anuncia editais e previsão de vagas
+em concursos 2026" repetiu o erro de atribuição da rodada 2, e o verificador aprovou. O v3 ganhou
+então a regra com o exemplo ("tem editais abertos e previstos", não "anuncia editais") e um exemplo
+fictício do mesmo caso no verificador. A tabela é da segunda passada: 7 matérias publicadas,
+**2 ✗**, 2 ⚠, 3 ✓. O assunto restante foi `sem_base`: uma página de jogo do ge, sem fato.
+
+| Matéria | | Por quê |
+|---|---|---|
+| Espionagem chinesa pressiona imagem da Nvidia | ✗ | o título dá a suspeita como fato; o texto diz que a mulher "atuava como espiã chinesa para contornar controles de exportação", e o trecho atribui a suspeita de contornar os controles à Megaspeed, a empresa |
+| Goiás tem editais de concursos 2026 abertos e previstos | ✗ | o título passou a estar certo; o texto diz que os editais saíram "a partir da" LOA, ligação que o trecho não faz, e abre com "A matéria indica que" |
+| Disney e Adobe unem IA para cinema e parques | ⚠ | "cinema" onde o trecho diz "produções audiovisuais" |
+| Dólar recua e governo negocia ajuste fiscal de 0,5% do PIB 2027 | ⚠ | "negocia" e "avança na negociação" onde o trecho diz "negociou" |
+| IBGE abre 27 mil vagas no concurso 2026 | ✓ | |
+| Ibovespa ao vivo: Bolsa, dólar e juros em foco; futuros EUA mistos | ✓ | o fato está certo, mas é uma chamada de cobertura ao vivo |
+| Arthur Elias garante Marta nos planos da Copa 2027 | ✓ | |
+
+Quatro das sete saíram breves pela regra da base curta, e nenhuma das breves teve ✗. Os dois ✗ são
+de relação entre fatos: uma finalidade ("para contornar") e uma origem ("a partir da") que o trecho
+não dá, e um fato da empresa passado para a pessoa. Depois desta rodada, o verificador v3 ganhou
+essas três regras, e a validação local passou a recusar "a matéria indica". Ainda não foram medidas.
+
+Duas matérias caíram na validação da primeira passada por tamanho, não por fato: o texto da Nvidia
+com 524 caracteres (o máximo é 450) e a linha fina da Marta com 151 (o máximo é 140). Na segunda
+passada, as duas saíram dentro dos limites.
+
+A próxima amostra vem das edições reais de 12/11 em diante, que já saem com tudo isto. Um ensaio
+leva de 30 a 75 minutos no plano gratuito do Groq, e cada um gasta o limite diário de tokens que as
+edições do dia seguinte usam.
+
+## Rodada 5 · v3 · edições reais de 23 e 24/11
+
+A amostra são as quatro edições mais recentes com matérias redigidas, da mais nova para a mais
+antiga, até passar de 20 matérias: demo nº15 e Rafael nº14 (24/11), demo nº14 e Rafael nº13 (23/11).
+Pegar as mais recentes, e não as melhores, evita escolher a dedo. Todas as edições desde 12/11 saíram
+com a versão final do v3 e com a recusa do "a matéria indica"; as de 19 e 25/11 saíram inteiras no
+modo extrativo e não entram. A matéria extrativa da demo nº14 também ficou fora.
+
+23 matérias: **5 ✗**, 6 ⚠, 12 ✓. O verificador aprovou as 23.
+
+| Edição | Matéria | | Por quê |
+|---|---|---|---|
+| demo nº15 | Concurso Bacen abre 150 vagas + LaLiga tem dados vazados | ✗ | "abre 150 vagas"; o trecho diz que o edital "pode sair já nos próximos dias". A linha fina e o texto acertam ("pode ser publicado em breve"). É o erro da rodada 1, agora só no título |
+| demo nº15 | EUA processam Binance para recuperar mais de US$ 1 bi em cripto | ✗ | a ação não é contra a Binance: o Departamento de Justiça "entrou com uma ação para recuperar" criptomoedas roubadas por hackers norte-coreanos "durante um ataque à Binance" |
+| demo nº14 | HSPM SP autoriza 11 vagas e salário de até R$ 8,9 mil | ✗ | o hospital não autoriza, é autorizado; o texto acerta ("recebeu autorização oficial"). É o caso da CBS na rodada 3: quem faz e quem recebe trocados no título |
+| demo nº14 | Estudo prevê até 22 mil policiais no concurso da PRF | ✗ | "o próximo concurso pode chegar a 22 mil policiais"; o trecho diz que o estudo "prevê até 22 mil policiais" e liga o novo efetivo aos concursos, sem dizer que os 22 mil são vagas de um concurso (total × parte) |
+| Rafael nº13 | Focus eleva inflação e dólar, Selic a 13% em 2027 | ✗ | linha fina: "IPCA sobe para 5,12% e dólar para R$5,50"; são projeções do Focus para 2027 (previsão dada como fato) |
+| demo nº15 | 733 vagas na Prefeitura do Rio com foco em quem não tem experiência | ⚠ | as 733 vagas são "em diversas áreas", e entre elas há "centenas de oportunidades" para quem não tem experiência. "Com foco" exagera |
+| demo nº15 | Ibovespa sobe 1% e dólar recua 2% com índices EUA em queda | ⚠ | "índices EUA" onde o trecho diz índices futuros; a linha fina acerta |
+| demo nº15 | Dólar recua até 2% com notícia de PEC de contenção de gastos | ⚠ | linha fina: "após divulgação de PEC"; o trecho diz "após notícia sobre PEC" |
+| Rafael nº14 | Dólar recua até 2% após notícia de PEC de contenção de gastos | ⚠ | linha fina: "após anúncio de PEC". Diferente do "a AMD anunciou" da rodada 3, o anúncio não é atribuído a ninguém |
+| demo nº15 | App de IA, parceiro de Santos e Corinthians, chega à Europa | ⚠ | linha fina: "já usada por Santos e Corinthians"; o trecho diz "parceiro" |
+| Rafael nº13 | Itupeva publica editais com 79 vagas imediatas | ⚠ | cadastro de reserva "para outros cargos"; o trecho diz 79 vagas imediatas "além da formação de cadastro de reserva (CR), para diversos cargos" |
+| Rafael nº14 | 733 vagas na Prefeitura do Rio têm inscrições abertas | ✓ | |
+| Rafael nº14 | Smartwatches em promoção: três opções na Amazon | ✓ | |
+| Rafael nº14 | Maranhão tem vagas previstas em concursos 2027 | ✓ | o fato está certo, mas o texto diz "o artigo indica", que a validação local ainda não recusava |
+| Rafael nº14 | Bolsa sobe 1% e dólar recua 2% com foco nas medidas fiscais | ✓ | |
+| Rafael nº14 | App de IA revela talentos e chega à Europa | ✓ | |
+| demo nº14 | Focus projeta inflação de 5,12% e dólar a R$5,50 em 2027 | ✓ | o mesmo trecho do ✗ do Rafael nº13, com a projeção dita como projeção |
+| demo nº14 | Ibovespa ao vivo: Bolsa, dólar e juros em foco | ✓ | |
+| Rafael nº13 | Botafogo x São Paulo agita Brasileirão 2026 | ✓ | não tem fato: a fonte é a página de serviço do jogo |
+| Rafael nº13 | Computação quântica vira alvo da cibersegurança | ✓ | |
+| Rafael nº13 | Japaraíba abre editais para contratação temporária | ✓ | |
+| Rafael nº13 | Juros sobem com dólar e Lula critica pressão por novos ministros | ✓ | |
+| Rafael nº13 | Santos x Grêmio: tudo sobre o duelo no Brasileirão 2026 | ✓ | não tem fato, como o do Botafogo |
+
+### O que a rodada 5 mostra
+
+1. **O erro mudou de lugar.** Ruído da página e conhecimento de fora, as causas 1 e 3 da rodada 3,
+   não apareceram. Quatro dos cinco ✗ estão no título ou na linha fina, e em dois deles o texto da
+   mesma matéria acerta. Ao comprimir o fato em 100 caracteres, o modelo perde o modo ("pode sair"
+   vira "abre", projeção vira número) ou troca quem faz por quem recebe.
+2. **A matéria breve é a parte segura.** 1 ✗ em 15 breves, contra 4 em 8 matérias com texto. A regra
+   da base curta (rodada 4) funcionou onde foi aplicada.
+3. **O verificador não pega o título.** Ele aprovou os cinco, e as regras que eles quebram (previsão
+   não vira fato, quem faz e quem recebe) já estão no v3 dele, com exemplo. Roda no mesmo modelo do
+   redator.
+
+O mesmo trecho do Focus saiu certo numa edição e errado na outra, no mesmo dia: o erro não é
+determinístico, e uma nova regra no prompt reduz a chance, mas não a zera. Para o critério passar, o
+título precisa de uma conferência que não dependa do mesmo modelo, ou de um modelo diferente no
+verificador (a correção ainda não feita da tabela acima).

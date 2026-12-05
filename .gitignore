@@ -22,3 +22,4 @@ data/demo/*
 *.env
 appsettings.Development.json
 appsettings.Local.json
+data/ensaios/
